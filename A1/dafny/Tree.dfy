@@ -21,10 +21,11 @@ method Main() {
     )
   );
   print "size: ", Size(tree), "; minDepth: ", MinDepth(tree);
-  assert 10 < 22;
+  assert MinDepth(tree) <= Size(tree);
 }
 
 function method MinDepth(tree: Tree) : nat
+  ensures MinDepth(tree) <= Size(tree)
   decreases tree
 {
   if tree == Null
