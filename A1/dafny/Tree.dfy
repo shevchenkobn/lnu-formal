@@ -46,9 +46,9 @@ method Main() {
   );
   var sum := SumMaxDepthLeavesMethod(tree);
   var recursiveSum := SumMaxDepthLeaves(tree);
+  // assert sum == recursiveSum;
   print "Size: ", Size(tree), "; MinDepth: ", MinDepth(tree), "; MaxDepth: ", MaxDepth(tree), 
     "; SumMaxDepthLeavesMethod: ", sum, "; SumMaxDepthLeaves: ", recursiveSum;
-  assert MinDepth(tree) <= MaxDepth(tree);
 }
 
 function method MinDepth(tree: Tree): nat
@@ -87,20 +87,25 @@ function method Max(a: int, b: int): int
 }
 
 method SumMaxDepthLeavesMethod(tree: Tree) returns (sum: int)
-  requires tree != Null
+  // requires tree != Null
   // ensures sum == SumMaxDepthLeaves(tree)
 {
-  var hashMap: map<int, int>;
+  if tree == Null {
+    return 0;
+  }
+  // var hashMap: map<int, int>;
   var size := Size(tree);
   var queue: array<(Tree, int)> := new (Tree, int)[size + 1];
   var treeSize := size;
   var front := 0;
   var rear := 0;
-  queue[rear] := (tree, 0);
+  queue[rear] := (tree, 1);
   rear := 1;
+  var maxDepth := MaxDepth(tree);
+  sum := 0;
   var tempDepth := 0;
 
-  while treeSize > 0 && front <= size && rear <= size decreases treeSize
+  while treeSize > 0 && front <= rear <= size decreases treeSize
   {
     var pair := queue[front];
     front := front + 1;
@@ -108,14 +113,17 @@ method SumMaxDepthLeavesMethod(tree: Tree) returns (sum: int)
 
     treeSize := treeSize - 1;
     if (pair.0 == Null) {
-      return;
+      return sum;
     }
 
-    if (!(tempDepth in hashMap.Keys)){
-      hashMap := hashMap[tempDepth := 0];
+    // if (!(tempDepth in hashMap.Keys)){
+    //   hashMap := hashMap[tempDepth := 0];
+    // }
+    // var oldValue := hashMap[tempDepth];
+    // hashMap := hashMap[tempDepth := pair.0.data + oldValue];
+    if (pair.1 == maxDepth) {
+      sum := sum + pair.0.data;
     }
-    var oldValue := hashMap[tempDepth];
-    hashMap := hashMap[tempDepth := pair.0.data + oldValue];
 
     if (pair.0.left != Null){
       queue[rear] := (pair.0.left, tempDepth + 1);
@@ -128,11 +136,10 @@ method SumMaxDepthLeavesMethod(tree: Tree) returns (sum: int)
     }
   }
 
-  if (tempDepth in hashMap.Keys) {
-    return hashMap[tempDepth];
-  }
-  
-  return;
+  // if (tempDepth in hashMap.Keys) {
+  //   return hashMap[tempDepth];
+  // }
+  return sum;
 }
 
 // method SumMaxDepthLeavesMethod(tree: Tree) returns (sum: int)
@@ -187,3 +194,4 @@ function method Size(tree: Tree): nat
 }
 
 datatype Tree = Null | Node(left: Tree, data: int, right: Tree)
+// datatype Node = Node(left: Tree, data: int, right: Tree)
