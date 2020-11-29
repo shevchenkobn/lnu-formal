@@ -1,20 +1,17 @@
+/**
+ * Provided functions were missing preconditions, so they were added.
+ * int datatype was replaced with nat for indices.
+ * Some invariants were added to while loops too.
+ * Also, some minor formatting changes were done.
+ *
+ * At the bottom of the file there are some functions, added for convenience of testing and verification.
+ */
+
 method Main() {
   // var arr := toArray([-3,6,-1,9,-8,10,3,-5,1]);
-  var arr := toArray([-101,-101,-101]);
+  var arr := toArray([-101,-101,-101]); // this array leads to maxSubArraySum == -100 due to implementation limitation.
   var subarraySum := maxSubArraySum(arr, 0, arr.Length - 1);
   print "maxSubArraySum: ", subarraySum;
-}
-
-method toArray(sequence: seq<int>) returns (arr: array<int>)
-  ensures |sequence| == arr.Length
-  ensures forall i::0 <= i < |sequence| ==> sequence[i] == arr[i]
-{
-  arr := new int[|sequence|];
-  forall i | 0 <= i < |sequence|
-  {
-    arr[i] := sequence[i];
-  }
-  return arr;
 }
 
 // A utility funtion to find maximum of two integers 
@@ -33,6 +30,9 @@ method max3(a:int, b:int, c:int) returns (i:int)
   return s;
 }
 
+/**
+ * Dafny doesn't accept the commented postcondition as a proof of the function.
+ */
 // Find the maximum possible sum in arr[] auch that arr[m] is part of it 
 method maxCrossingSum(arr:array<int>, l:nat, m:nat, h:nat) returns (z:int)
   requires l <= m <= h <= arr.Length - 1
@@ -72,20 +72,9 @@ method maxCrossingSum(arr:array<int>, l:nat, m:nat, h:nat) returns (z:int)
   return ret;
 }
 
-function SumArr(arr: array<int>, from: nat, to: nat): int
-  requires from < arr.Length
-  requires to < arr.Length
-  decreases if from > to then from - to else if from < to then to - from else 0
-  reads arr
-{
-  if from > to then
-    SumArr(arr, from, to + 1) + arr[to]
-  else if from < to then
-    SumArr(arr, from + 1, to) + arr[from]
-  else
-    arr[from]
-}
-  
+/**
+ * Dafny doesn't accept the commented postcondition as a proof of the function.
+ */
 // Returns sum of maxium sum subarray in aa[l..h] 
 method maxSubArraySum(arr:array<int>, l:nat , h:nat) returns (z:int)
   requires l <= h <= arr.Length - 1
@@ -110,4 +99,37 @@ method maxSubArraySum(arr:array<int>, l:nat , h:nat) returns (z:int)
   var c := maxCrossingSum(arr, l, m, h);
   var ret:= max3(a,b,c); 
   return ret;
+}
+
+/**
+ * This method creates an array with the same content as supplied sequence.
+ * It was added to avoid repeating arr[0] := 1; arr[1] := 23; .... every time testing was done.
+ */
+method toArray(sequence: seq<int>) returns (arr: array<int>)
+  ensures |sequence| == arr.Length
+  ensures forall i::0 <= i < |sequence| ==> sequence[i] == arr[i]
+{
+  arr := new int[|sequence|];
+  forall i | 0 <= i < |sequence|
+  {
+    arr[i] := sequence[i];
+  }
+  return arr;
+}
+
+/**
+ * A recursive helper function for postcondition of maxSubArraySum() and maxCrossingSum()
+ */
+function SumArr(arr: array<int>, from: nat, to: nat): int
+  requires from < arr.Length
+  requires to < arr.Length
+  decreases if from > to then from - to else if from < to then to - from else 0
+  reads arr
+{
+  if from > to then
+    SumArr(arr, from, to + 1) + arr[to]
+  else if from < to then
+    SumArr(arr, from + 1, to) + arr[from]
+  else
+    arr[from]
 }
