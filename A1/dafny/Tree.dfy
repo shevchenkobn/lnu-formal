@@ -44,8 +44,8 @@ method Main() {
       )
     )
   );
-  // var sum := SumMaxDepthLeavesMethod(tree);
-  var sum := SumMaxDepthLeaves(tree);
+  var sum := SumMaxDepthLeavesMethod(tree);
+  // var sum := SumMaxDepthLeaves(tree);
   print "Size: ", Size(tree), "; MinDepth: ", MinDepth(tree), "; MaxDepth: ", MaxDepth(tree), "; SumMaxDepthLeaves: ", sum;
   assert MinDepth(tree) <= MaxDepth(tree);
 }
@@ -63,6 +63,9 @@ function method MinDepth(tree: Tree): nat
 }
 
 function method SumMaxDepthLeaves(tree: Tree): int
+  // ensures tree == Null ==> SumMaxDepthLeaves(tree) == 0
+  // ensures tree != Null && MaxDepth(tree.left) != MaxDepth(tree.right) ==> SumMaxDepthLeaves(tree) == Max(SumMaxDepthLeaves(tree.left), SumMaxDepthLeaves(tree.right))
+  // ensures tree != Null && MaxDepth(tree.left) == MaxDepth(tree.right) ==> SumMaxDepthLeaves(tree) == (SumMaxDepthLeaves(tree.left) + SumMaxDepthLeaves(tree.right))
   decreases tree
 {
   if tree == Null
@@ -74,6 +77,12 @@ function method SumMaxDepthLeaves(tree: Tree): int
       if leftDepth < rightDepth then SumMaxDepthLeaves(tree.right) else
       if leftDepth != 0 && rightDepth != 0 then SumMaxDepthLeaves(tree.left) + SumMaxDepthLeaves(tree.right)
       else tree.data
+}
+
+function method Max(a: int, b: int): int
+  ensures (if a < b then b else a) == Max(a, b)
+{
+  if a < b then b else a
 }
 
 // method SumMaxDepthLeavesMethod(tree: Tree) returns (sum: int)
@@ -115,29 +124,33 @@ function method SumMaxDepthLeaves(tree: Tree): int
 //   return;
 // }
 
-// method SumMaxDepthLeaves(tree: Tree) returns (sum: int)
-//   decreases tree
-// {
-//   if tree == Null {
-//     return 0;
-//   }
-//   var leftDepth := MaxDepth(tree.left);
-//   var rightDepth := MaxDepth(tree.right);
-//   if leftDepth > rightDepth {
-//     var leftSum := SumMaxDepthLeaves(tree.left);
-//     return leftSum;
-//   }
-//   if leftDepth < rightDepth {
-//     var rightSum := SumMaxDepthLeaves(tree.right);
-//     return rightSum;
-//   }
-//   if leftDepth != 0 && rightDepth != 0 {
-//     var leftSum := SumMaxDepthLeaves(tree.left);
-//     var rightSum := SumMaxDepthLeaves(tree.right);
-//     return leftSum + rightSum;
-//   }
-//   return tree.data;
-// }
+method SumMaxDepthLeavesMethod(tree: Tree) returns (sum: int)
+  // ensures tree == Null ==> sum == 0
+  // ensures tree != Null && MaxDepth(tree.left) != MaxDepth(tree.right) ==> sum == Max(SumMaxDepthLeaves(tree.left), SumMaxDepthLeaves(tree.right))
+  // ensures tree != Null && MaxDepth(tree.left) == MaxDepth(tree.right) ==> sum == (SumMaxDepthLeaves(tree.left) + SumMaxDepthLeaves(tree.right))
+  ensures sum == SumMaxDepthLeaves(tree)
+  decreases tree
+{
+  if tree == Null {
+    return 0;
+  }
+  var leftDepth := MaxDepth(tree.left);
+  var rightDepth := MaxDepth(tree.right);
+  if leftDepth > rightDepth {
+    var leftSum := SumMaxDepthLeaves(tree.left);
+    return leftSum;
+  }
+  if leftDepth < rightDepth {
+    var rightSum := SumMaxDepthLeaves(tree.right);
+    return rightSum;
+  }
+  if leftDepth != 0 && rightDepth != 0 {
+    var leftSum := SumMaxDepthLeaves(tree.left);
+    var rightSum := SumMaxDepthLeaves(tree.right);
+    return leftSum + rightSum;
+  }
+  return tree.data;
+}
 
 function method MaxDepth(tree: Tree): nat
   ensures MaxDepth(tree) <= Size(tree)

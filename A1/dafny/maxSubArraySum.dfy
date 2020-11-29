@@ -1,0 +1,76 @@
+// A utility funtion to find maximum of two integers 
+method max(x:int, y:int) returns (i:int)
+  ensures i == (if x < y then y else x)
+{
+  if(x>y){return x;} else {return y;} 
+}
+    
+// A utility funtion to find maximum of three integers 
+method max3(a:int, b:int, c:int) returns (i:int)
+  ensures i == (if a < b then (if b < c then c else b) else (if a < c then c else a))
+{
+  var q:=max(a,b);
+  var s:= max(q, c);
+  return s;
+}
+
+// Find the maximum possible sum in arr[] auch that arr[m] is part of it 
+method maxCrossingSum(arr:array<int>, l:nat, m:nat, h:nat) returns (z:int)
+  requires l <= m < h < arr.Length
+{ 
+  // Include elements on left of mid. 
+  var sum := 0; 
+  var left_sum := -100; 
+  var i:=m;
+  while (i >= l)
+    decreases  i - l
+  { 
+    sum := sum + arr[i]; 
+    if (sum > left_sum){left_sum := sum;} 
+    i:=i-1;
+  } 
+
+  // Include elements on right of mid 
+  sum := 0; 
+  var right_sum := -100; 
+  i:=m+1;
+  while(i<=h)
+    decreases  h - i
+  { 
+    sum := sum + arr[i]; 
+    if (sum > right_sum){right_sum := sum; } 
+
+    i:=i+1;
+  } 
+
+  // Return sum of elements on left and right of mid 
+  // returning only left_sum + right_sum will fail for [-2, 1] 
+  var ret:= max3(left_sum + right_sum, left_sum, right_sum); 
+  return ret;
+} 
+  
+// Returns sum of maxium sum subarray in aa[l..h] 
+method maxSubArraySum(arr:array<int>, l:nat , h:nat) returns (z:int)
+  requires l <= h <= arr.Length - 1
+  decreases h - (l + h) / 2, (l + h) / 2 - l
+{ 
+  // Base Case: Only one element 
+  if (l == h) {
+    var ret:= arr[l];
+    return ret;
+  }
+
+  // Find middle point 
+  var m := (l + h)/2;
+
+  /* Return maximum of following three possible cases 
+    a) Maximum subarray sum in left half 
+    b) Maximum subarray sum in right half 
+    c) Maximum subarray sum such that the subarray crosses the midpoint */
+  assert m + 1 <= h;
+  var a:=maxSubArraySum(arr, l, m);
+  var b:= maxSubArraySum(arr, m+1, h);
+  var c := maxCrossingSum(arr, l, m, h);
+  var ret:= max3(a,b,c); 
+  return ret;
+}
