@@ -55,7 +55,7 @@ method Main() {
 datatype Tree = Null | Node(left: Tree, data: int, right: Tree)
 
 function method MinDepth(tree: Tree): nat
-  ensures MinDepth(tree) <= MaxDepth(tree)
+  ensures MinDepth(tree) <= MaxDepth(tree) // max depth must be less than or equal to the size of the tree
   decreases tree
 {
   if tree == Null
