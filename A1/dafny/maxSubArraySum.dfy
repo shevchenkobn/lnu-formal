@@ -1,5 +1,6 @@
 method Main() {
-  var arr := toArray([-3,6,-1,9,-8,10,3,-5,1]);
+  // var arr := toArray([-3,6,-1,9,-8,10,3,-5,1]);
+  var arr := toArray([-101,-101,-101]);
   var subarraySum := maxSubArraySum(arr, 0, arr.Length - 1);
   print "maxSubArraySum: ", subarraySum;
 }
@@ -34,7 +35,8 @@ method max3(a:int, b:int, c:int) returns (i:int)
 
 // Find the maximum possible sum in arr[] auch that arr[m] is part of it 
 method maxCrossingSum(arr:array<int>, l:nat, m:nat, h:nat) returns (z:int)
-  requires l <= m < h < arr.Length
+  requires l <= m <= h <= arr.Length - 1
+  // ensures forall i, j :: l <= i <= m <= j <= h ==> z == -100 || z >= SumArr(arr, i, j)// || SumArr(arr, i, j) <= -100
 { 
   // Include elements on left of mid. 
   var sum := 0; 
@@ -63,9 +65,24 @@ method maxCrossingSum(arr:array<int>, l:nat, m:nat, h:nat) returns (z:int)
 
   // Return sum of elements on left and right of mid 
   // returning only left_sum + right_sum will fail for [-2, 1] 
-  var ret:= max3(left_sum + right_sum, left_sum, right_sum); 
+  var ret:= max3(left_sum + right_sum, left_sum, right_sum);
+  // z := ret;
   return ret;
-} 
+}
+
+function SumArr(arr: array<int>, from: nat, to: nat): int
+  requires from < arr.Length
+  requires to < arr.Length
+  decreases if from > to then from - to else if from < to then to - from else 0
+  reads arr
+{
+  if from > to then
+    SumArr(arr, from, to + 1) + arr[to]
+  else if from < to then
+    SumArr(arr, from + 1, to) + arr[from]
+  else
+    arr[from]
+}
   
 // Returns sum of maxium sum subarray in aa[l..h] 
 method maxSubArraySum(arr:array<int>, l:nat , h:nat) returns (z:int)
