@@ -44,6 +44,7 @@ method maxCrossingSum(arr:array<int>, l:nat, m:nat, h:nat) returns (z:int)
   var i:=m;
   while (i >= l)
     decreases  i - l
+    invariant left_sum == -100 || left_sum >= sum
   { 
     sum := sum + arr[i]; 
     if (sum > left_sum){left_sum := sum;} 
@@ -56,6 +57,7 @@ method maxCrossingSum(arr:array<int>, l:nat, m:nat, h:nat) returns (z:int)
   i:=m+1;
   while(i<=h)
     decreases  h - i
+    invariant right_sum == -100 || right_sum >= sum
   { 
     sum := sum + arr[i]; 
     if (sum > right_sum){right_sum := sum; } 
