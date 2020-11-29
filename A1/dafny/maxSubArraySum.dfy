@@ -1,3 +1,21 @@
+method Main() {
+  var arr := toArray([-3,6,-1,9,-8,10,3,-5,1]);
+  var subarraySum := maxSubArraySum(arr, 0, arr.Length - 1);
+  print "maxSubArraySum: ", subarraySum;
+}
+
+method toArray(sequence: seq<int>) returns (arr: array<int>)
+  ensures |sequence| == arr.Length
+  ensures forall i::0 <= i < |sequence| ==> sequence[i] == arr[i]
+{
+  arr := new int[|sequence|];
+  forall i | 0 <= i < |sequence|
+  {
+    arr[i] := sequence[i];
+  }
+  return arr;
+}
+
 // A utility funtion to find maximum of two integers 
 method max(x:int, y:int) returns (i:int)
   ensures i == (if x < y then y else x)
@@ -67,7 +85,6 @@ method maxSubArraySum(arr:array<int>, l:nat , h:nat) returns (z:int)
     a) Maximum subarray sum in left half 
     b) Maximum subarray sum in right half 
     c) Maximum subarray sum such that the subarray crosses the midpoint */
-  assert m + 1 <= h;
   var a:=maxSubArraySum(arr, l, m);
   var b:= maxSubArraySum(arr, m+1, h);
   var c := maxCrossingSum(arr, l, m, h);
