@@ -79,7 +79,7 @@ method maxCrossingSum(arr:array<int>, l:nat, m:nat, h:nat) returns (z:int)
 method maxSubArraySum(arr:array<int>, l:nat , h:nat) returns (z:int)
   requires l <= h <= arr.Length - 1
   decreases h - (l + h) / 2, (l + h) / 2 - l
-  // ensures forall i, j :: l <= i <= h ==> z == -100 || z >= SumArr(arr, i, j)// || SumArr(arr, i, j) <= -100
+  // ensures forall i, j :: l <= i <= j <= h ==> z == -100 || z >= SumArr(arr, i, j)// || SumArr(arr, i, j) <= -100
 { 
   // Base Case: Only one element 
   if (l == h) {
