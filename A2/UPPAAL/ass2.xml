@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?><!DOCTYPE nta PUBLIC '-//Uppaal Team//DTD Flat System 1.1//EN' 'http://www.it.uu.se/research/group/darts/uppaal/flat-1_1.dtd'><nta><declaration>typedef int[0,1] Size;
+typedef int[0,2] UavType;
+typedef int[0,2] LaneTaken;
+typedef int[0,3] RoadPadType;
+
+const Size sizeSmall = 0;
+const Size sizeLarge = 1;
+const UavType uavBoth = 2;
+
+const RoadPadType rtRoad = 0;
+const RoadPadType rtX = 1;
+const RoadPadType rtY = 2;
+const RoadPadType rtZ = 3;
+
+
+typedef struct {
+	int upI;
+	int downI;
+	int leftI;
+	int rightI;
+	RoadPadType type;
+	LaneTaken lane;
+} RoadPad;
+
+const int padCount = 24;
+typedef int[0, padCount] PadIndex;
+const RoadPad map[padCount] = {
+{-1, 2, -1, -1, rtY, 0},
+// 1
+{-1, 8, -1, 2, rtRoad, 0}, {0, -1, 1, 3, rtRoad, 0}, {-1, -1, 2, 4, rtRoad, 0}, {-1, 9, 4, -1, rtRoad, 0},
+// 5
+{-1, 10, -1, 6, rtRoad, 0}, {-1, -1, 5, 7, rtRoad, 0}, {-1, -1, 6, 8, rtRoad, 0}, {1, 11, 7, -1, rtRoad, 0}, {4, 14, -1, -1, rtRoad, 0},
+// 10
+{5, 15, -1, -1, rtRoad, 0}, {8, 16, -1, 12, rtRoad, 0}, {-1, -1, 11, 13, rtRoad, 0}, {-1, 17, 12, 14, rtRoad, 0}, {9, -1, 13, -1, rtZ, 0},
+// 15
+{10, 18, -1, -1, rtRoad, 0}, {11, 21, -1, -1, rtRoad, 0}, {13, 23, -1, -1, rtRoad, 0},
+// 18
+{15, -1, -1, 19, rtX, 0}, {-1, -1, 18, 20, rtRoad, 0}, {-1, -1, 19, 21, rtRoad, 0}, {16, -1, 20, 22, rtRoad, 0}, {-1, -1, 21, 23, rtRoad, 0}, {17, -1, 22, -1, rtRoad, 0}
+};
+
+const int startPadI = 18;
+
+bool rpHasUp(RoadPad pad) {
+	return pad.upI != -1;
+}
+
+// check before calling
+RoadPad rpUp(RoadPad pad) {
+	return map[pad.upI];
+}
+
+bool rpHasDown(RoadPad pad) {
+	return pad.downI != -1;
+}
+
+// check before calling
+RoadPad rpDown(RoadPad pad) {
+	return map[pad.downI];
+}
+
+bool rpHasLeft(RoadPad pad) {
+	return pad.leftI != -1;
+}
+
+// check before calling
+RoadPad rpLeft(RoadPad pad) {
+	return map[pad.leftI];
+}
+
+bool rpHasRight(RoadPad pad) {
+	return pad.rightI != -1;
+}
+
+// check before calling
+RoadPad rpRight(RoadPad pad) {
+	return map[pad.rightI];
+}
+
+/**
+ * UAV below
+ */
+/*
+typedef int[-1,1] OptionalSize;
+
+typedef struct {
+	UavType type;
+	OptionalSize packageSize;
+	RoadPad pad;
+} UAV;
+
+bool uavCanPlace(UAV uav, RoadPad pad) {
+	return pad.lane - uav.packageSize &gt; 0;
+}
+
+// check before calling
+void uavPlace(UAV uav, RoadPad pad) {
+	pad.lane -= uav.packageSize + 1;
+	uav.pad.lane += uav.packageSize + 1;
+	uav.pad = pad;
+}
+
+bool uavIsLoaded(UAV uav) {
+	return uav.packageSize &gt;= 0;
+}
+
+bool uavCanLoad(UAV uav, Size size) {
+	return uavIsLoaded(uav) &amp;&amp; (uav.type == uavBoth || uav.type == size);
+}
+*/
+
+</declaration><template><name>UAVTpl</name><parameter>const UavType type, const PadIndex padIndex</parameter><declaration>// const UAV uav = {type, -1, padIndex}; // causes IOException: Server connection lost T_T</declaration><location id="id0" x="0" y="0"></location><init ref="id0"/></template><system>uavA = UAVTpl(sizeSmall, startPadI);
+uavB = UAVTpl(sizeLarge, startPadI);
+uavC = UAVTpl(uavBoth, startPadI);
+
+
+
+system uavA, uavB, uavC;</system></nta>
