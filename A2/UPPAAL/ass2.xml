@@ -170,4 +170,4 @@ uavC = UAV(uavBoth, startPadI);
 
 
 
-system uavA, uavB, uavC;</system></nta>
+system uavA, uavB, uavC, Controller;</system></nta>
