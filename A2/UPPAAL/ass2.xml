@@ -1,17 +1,30 @@
-<?xml version="1.0" encoding="utf-8"?><!DOCTYPE nta PUBLIC '-//Uppaal Team//DTD Flat System 1.1//EN' 'http://www.it.uu.se/research/group/darts/uppaal/flat-1_1.dtd'><nta><declaration>typedef int[0,1] Size;
-typedef int[0,2] UavType;
+<?xml version="1.0" encoding="utf-8"?><!DOCTYPE nta PUBLIC '-//Uppaal Team//DTD Flat System 1.1//EN' 'http://www.it.uu.se/research/group/darts/uppaal/flat-1_1.dtd'><nta><declaration>/**
+ * Parameters
+ */
+int containerSmallCount = 10;
+int containerLargeCount = 10;
+
+/**
+ * Implementation
+ */
+typedef int[1,2] Size;
+typedef int[0,2] OptionalSize;
+typedef int[1,3] UavType;
 typedef int[0,2] LaneTaken;
 typedef int[0,3] RoadPadType;
 
-const Size sizeSmall = 0;
-const Size sizeLarge = 1;
-const UavType uavBoth = 2;
+const OptionalSize sizeEmpty = 0;
+const Size sizeSmall = 1;
+const Size sizeLarge = 2;
+const UavType uavBoth = 3;
 
 const RoadPadType rtRoad = 0;
 const RoadPadType rtX = 1;
 const RoadPadType rtY = 2;
 const RoadPadType rtZ = 3;
 
+int rtYContainerCount = 0;
+int rtZContainerCount = 0;
 
 typedef struct {
 	int upI;
@@ -22,8 +35,7 @@ typedef struct {
 	LaneTaken lane;
 } RoadPad;
 
-const int padCount = 24;
-typedef int[0, padCount] PadIndex;
+const int padCount = 25;
 const RoadPad map[padCount] = {
 {-1, 2, -1, -1, rtY, 0},
 // 1
@@ -35,10 +47,16 @@ const RoadPad map[padCount] = {
 // 15
 {10, 18, -1, -1, rtRoad, 0}, {11, 21, -1, -1, rtRoad, 0}, {13, 23, -1, -1, rtRoad, 0},
 // 18
-{15, -1, -1, 19, rtX, 0}, {-1, -1, 18, 20, rtRoad, 0}, {-1, -1, 19, 21, rtRoad, 0}, {16, -1, 20, 22, rtRoad, 0}, {-1, -1, 21, 23, rtRoad, 0}, {17, -1, 22, -1, rtRoad, 0}
+{15, 24, 24, 19, rtRoad, 0}, {-1, -1, 18, 20, rtRoad, 0}, {-1, -1, 19, 21, rtRoad, 0}, {16, -1, 20, 22, rtRoad, 0}, {-1, -1, 21, 23, rtRoad, 0}, {17, -1, 22, -1, rtRoad, 0},
+// garage after X
+{18, 18, 18, 18, rtX, 0}
 };
 
-const int startPadI = 18;
+const int startPadI = 24;
+
+RoadPad rpI(int i) {
+	return map[i];
+}
 
 bool rpHasUp(RoadPad pad) {
 	return pad.upI != -1;
@@ -80,7 +98,6 @@ RoadPad rpRight(RoadPad pad) {
  * UAV below
  */
 /*
-typedef int[-1,1] OptionalSize;
 
 typedef struct {
 	UavType type;
@@ -107,10 +124,43 @@ bool uavCanLoad(UAV uav, Size size) {
 	return uavIsLoaded(uav) &amp;&amp; (uav.type == uavBoth || uav.type == size);
 }
 */
+</declaration><template><name>UAV</name><parameter>const UavType type, const int startPadIndex</parameter><declaration>// const UAV uav = {type, -1, padIndex}; // causes IOException: Server connection lost T_T
+OptionalSize container = sizeEmpty;
+int padIndex = startPadIndex;
+RoadPad pad = rpI(startPadIndex);
+bool unloading = false;
 
-</declaration><template><name>UAVTpl</name><parameter>const UavType type, const PadIndex padIndex</parameter><declaration>// const UAV uav = {type, -1, padIndex}; // causes IOException: Server connection lost T_T</declaration><location id="id0" x="0" y="0"></location><init ref="id0"/></template><system>uavA = UAVTpl(sizeSmall, startPadI);
-uavB = UAVTpl(sizeLarge, startPadI);
-uavC = UAVTpl(uavBoth, startPadI);
+int pathIndexes[padCount] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+int pathI = 0;
+int pathLength = -1;
+
+bool canMove() {
+	int nextI = pathIndexes[pathI + 1];
+	return nextI &gt;= 0 &amp;&amp; nextI &lt; pathLength;
+}
+
+void move() {
+	int size = container != sizeEmpty ? container : 1;
+	pad.lane -= size;
+	pathI += 1;
+	padIndex = pathIndexes[pathI];
+	pad = rpI(padIndex);
+	pad.lane += size;
+}
+
+void unload() {
+	if (pad.type == rtY) {
+		rtYContainerCount += 1;
+	}
+	if (pad.type == rtZ) {
+		rtZContainerCount += 1;
+	}
+	container = sizeEmpty;
+	unloading = false;
+}
+</declaration><location id="id0" x="-800" y="-224"></location><location id="id1" x="-472" y="-232"></location><location id="id2" x="-472" y="-16"></location><init ref="id2"/><transition><source ref="id2"/><target ref="id2"/><label kind="guard" x="-512" y="80">unloading</label><label kind="assignment" x="-504" y="104">unload()</label><nail x="-576" y="104"/><nail x="-424" y="104"/></transition><transition><source ref="id0"/><target ref="id2"/><label kind="guard" x="-632" y="-128">pad.type == rtRoad</label></transition><transition><source ref="id1"/><target ref="id2"/><label kind="guard" x="-432" y="-256">!canMove()</label><nail x="-328" y="-232"/></transition><transition><source ref="id0"/><target ref="id2"/><label kind="guard" x="-1048" y="40">container != sizeEmpty &amp;&amp; (pad.type == rtY || pad.type == rtZ)</label><label kind="assignment" x="-944" y="16">unloading = true</label><nail x="-832" y="40"/></transition><transition><source ref="id1"/><target ref="id0"/><label kind="guard" x="-656" y="-248">canMove()</label><label kind="assignment" x="-632" y="-224">move()</label></transition><transition><source ref="id2"/><target ref="id1"/><label kind="guard" x="-464" y="-192">!unloading</label></transition></template><system>uavA = UAV(sizeSmall, startPadI);
+uavB = UAV(sizeLarge, startPadI);
+uavC = UAV(uavBoth, startPadI);
 
 
 
