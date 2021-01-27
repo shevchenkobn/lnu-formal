@@ -128,7 +128,13 @@ bool uavCanLoad(UAV uav, Size size) {
 OptionalSize container = sizeEmpty;
 int padIndex = startPadIndex;
 RoadPad pad = rpI(startPadIndex);
-bool unloading = false;
+
+typedef int[0,2] State;
+const State waiting = 0;
+const State loading = 1;
+const State unloading = 2;
+
+State currentState = unloading;
 
 int pathIndexes[padCount] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
 int pathI = 0;
@@ -156,9 +162,9 @@ void unload() {
 		rtZContainerCount += 1;
 	}
 	container = sizeEmpty;
-	unloading = false;
+	currentState = waiting;
 }
-</declaration><location id="id0" x="-800" y="-224"></location><location id="id1" x="-472" y="-232"></location><location id="id2" x="-472" y="-16"></location><init ref="id2"/><transition><source ref="id2"/><target ref="id2"/><label kind="guard" x="-512" y="80">unloading</label><label kind="assignment" x="-504" y="104">unload()</label><nail x="-576" y="104"/><nail x="-424" y="104"/></transition><transition><source ref="id0"/><target ref="id2"/><label kind="guard" x="-632" y="-128">pad.type == rtRoad</label></transition><transition><source ref="id1"/><target ref="id2"/><label kind="guard" x="-432" y="-256">!canMove()</label><nail x="-328" y="-232"/></transition><transition><source ref="id0"/><target ref="id2"/><label kind="guard" x="-1048" y="40">container != sizeEmpty &amp;&amp; (pad.type == rtY || pad.type == rtZ)</label><label kind="assignment" x="-944" y="16">unloading = true</label><nail x="-832" y="40"/></transition><transition><source ref="id1"/><target ref="id0"/><label kind="guard" x="-656" y="-248">canMove()</label><label kind="assignment" x="-632" y="-224">move()</label></transition><transition><source ref="id2"/><target ref="id1"/><label kind="guard" x="-464" y="-192">!unloading</label></transition></template><system>uavA = UAV(sizeSmall, startPadI);
+</declaration><location id="id0" x="-800" y="-224"></location><location id="id1" x="-472" y="-232"></location><location id="id2" x="-472" y="-16"></location><init ref="id2"/><transition><source ref="id2"/><target ref="id2"/><label kind="guard" x="-584" y="80">currentState == unloading</label><label kind="assignment" x="-504" y="104">unload()</label><nail x="-576" y="104"/><nail x="-424" y="104"/></transition><transition><source ref="id0"/><target ref="id2"/><label kind="guard" x="-632" y="-128">pad.type == rtRoad</label></transition><transition><source ref="id1"/><target ref="id2"/><label kind="guard" x="-432" y="-256">!canMove()</label><nail x="-328" y="-232"/></transition><transition><source ref="id0"/><target ref="id2"/><label kind="guard" x="-1048" y="40">container != sizeEmpty &amp;&amp; (pad.type == rtY || pad.type == rtZ)</label><label kind="assignment" x="-944" y="16">currentState = unloading</label><nail x="-832" y="40"/></transition><transition><source ref="id1"/><target ref="id0"/><label kind="guard" x="-656" y="-248">canMove()</label><label kind="assignment" x="-632" y="-224">move()</label></transition><transition><source ref="id2"/><target ref="id1"/><label kind="guard" x="-464" y="-192">currentState == waiting</label></transition></template><template><name>Controller</name><location id="id3" x="0" y="0"></location><init ref="id3"/></template><system>uavA = UAV(sizeSmall, startPadI);
 uavB = UAV(sizeLarge, startPadI);
 uavC = UAV(uavBoth, startPadI);
 
