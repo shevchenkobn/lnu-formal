@@ -8,6 +8,13 @@ const int maxUavs = 3;
 /**
  * Implementation
  */
+
+// Common stuff
+int max(int a, int b) {
+	return a &gt; b ? a : b;
+}
+
+// Solution
 typedef int[1,2] Size;
 typedef int[0,2] OptionalSize;
 typedef int[1,3] UavType;
@@ -98,32 +105,40 @@ RoadPad rpRight(RoadPad pad) {
 /**
  * UAV below
  */
-
+typedef int[0,3] UavState;
+const UavState uavWaiting = 0; // for garage only
+const UavState uavGoing = 1;
+const UavState uavLoading = 2;
+const UavState uavUnloading = 3;
 
 typedef struct {
 	UavType type;
 	OptionalSize packageSize;
+	UavState currentState;
 	int padIndex;
+	int nextPadIndex;
 } UAV;
 
-UAV uavs[maxUavs] = {{1, 0, 0}, {1, 0, 0}, {1, 0, 0}};
+const UAV nullUav = {1, 0, 0, 0, 0};
+UAV uavs[maxUavs] = {nullUav, nullUav, nullUav};
 int uavsRegistered = 0;
 broadcast chan uavsSynchronized;
 
-UAV registerAtX(UavType type) {
-	UAV uav = {type, 0, startPadI};
+UAV registerUavAtX(UavType type) {
+	UAV uav = {type, 0, uavWaiting, startPadI, -1};
 	uavs[uavsRegistered] = uav;
 	uavsRegistered += 1;
-	/*if (uavsRegistered == maxUavs) {
-		uavsSynchronized!;
-	}*/
 	return uav;
 }
 
-/*bool uavCanPlace(UAV uav, RoadPad pad) {
-	return pad.lane - uav.packageSize &gt; 0;
+bool uavIsEmpty(UAV uav) {
+	return uav.packageSize == 0;
 }
 
+bool uavCanPlace(UAV uav, RoadPad pad) {
+	return pad.lane - max(uav.packageSize, 1) &gt; 0;
+}
+/*
 // check before calling
 void uavPlace(UAV uav, RoadPad pad) {
 	pad.lane -= uav.packageSize + 1;
@@ -139,12 +154,7 @@ bool uavCanLoad(UAV uav, Size size) {
 	return uavIsLoaded(uav) &amp;&amp; (uav.type == uavBoth || uav.type == size);
 }
 */
-</declaration><template><name>UAVTpl</name><parameter>const UavType type, const int startPadIndex</parameter><declaration>// const UAV uav = {type, -1, padIndex}; // causes IOException: Server connection lost T_T
-OptionalSize container = sizeEmpty;
-int padIndex = startPadIndex;
-RoadPad pad = rpI(startPadIndex);
-
-typedef int[0,2] State;
+</declaration><template><name>UAVTpl</name><parameter>const UavType type, const int startPadIndex</parameter><declaration>typedef int[0,2] State;
 const State waiting = 0;
 const State loading = 1;
 const State unloading = 2;
@@ -154,7 +164,7 @@ State currentState = unloading;
 UAV uav;
 
 void initialize() {
-	uav = registerAtX(type);
+	uav = registerUavAtX(type);
 }
 
 /*int pathIndexes[padCount] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
@@ -185,7 +195,111 @@ void unload() {
 	container = sizeEmpty;
 	currentState = waiting;
 }
-*/</declaration><location id="id0" x="-168" y="80"><name x="-178" y="50">Synchronized</name></location><location id="id1" x="-312" y="32"><name x="-322" y="2">Started</name></location><location id="id2" x="-520" y="-48"><name x="-504" y="-56">Spawned</name></location><init ref="id2"/><transition><source ref="id1"/><target ref="id0"/><label kind="synchronisation" x="-300" y="41">uavsSynchronized?</label></transition><transition><source ref="id2"/><target ref="id1"/><label kind="assignment" x="-476" y="-8">initialize()</label></transition></template><template><name>Controller</name><location id="id3" x="-312" y="-216"><name x="-322" y="-246">Synchronized</name></location><location id="id4" x="-592" y="-248"><name x="-602" y="-278">Initializing</name></location><init ref="id4"/><transition><source ref="id4"/><target ref="id3"/><label kind="guard" x="-544" y="-256">uavsRegistered == maxUavs</label><label kind="synchronisation" x="-512" y="-224">uavsSynchronized!</label></transition></template><system>uavA = UAVTpl(sizeSmall, startPadI);
+*/</declaration><location id="id0" x="-168" y="80"><name x="-178" y="50">Synchronized</name></location><location id="id1" x="-312" y="32"><name x="-322" y="2">Started</name></location><location id="id2" x="-520" y="-48"><name x="-504" y="-56">Spawned</name></location><init ref="id2"/><transition><source ref="id1"/><target ref="id0"/><label kind="synchronisation" x="-300" y="41">uavsSynchronized?</label></transition><transition><source ref="id2"/><target ref="id1"/><label kind="assignment" x="-476" y="-8">initialize()</label></transition></template><template><name>Controller</name><declaration>typedef struct {
+	int padIndex;
+	int weight;
+	int firstPadIndex;
+} BfsNode;
+const BfsNode nullBfsNode = {0, 0, 0};
+
+typedef struct {
+	BfsNode path[padCount];
+	int size;
+} BfsQueue;
+
+void bfsPush(BfsQueue queue, BfsNode node) {
+	int i = 0;
+        bool inserted = false;
+        meta BfsNode temp;
+	while (i &lt; queue.size) {
+                if (!inserted) {
+                        if (queue.path[i].weight &lt; node.weight) {
+                                temp = queue.path[i]; queue.path[i] = node; node = temp;
+                                inserted = true;
+                        }
+                } else {
+                        temp = queue.path[i]; queue.path[i] = node; node = temp;
+                }
+                i += 1;
+	}
+        queue.path[i] = node;
+}
+
+bool bfsIsEmpty(BfsQueue queue) {
+        return queue.size == 0;
+}
+
+BfsNode bfsPop(BfsQueue queue) {
+        BfsNode first = queue.path[0];
+        int i = 1;
+        while (i &lt; queue.size) {
+                queue.path[i - 1] = queue.path[i];
+        }
+        queue.size -= 1;
+        return first;
+}
+
+void calculatePaths() {
+	int u = 0;
+	while (u &lt; maxUavs) {
+		UAV uav = uavs[u];
+                if (uav.currentState == uavGoing) {
+                        BfsQueue queue = {
+                                {nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode},
+                                0
+                        };
+                        RoadPad pad = rpI(uav.padIndex);
+                        if (rpHasUp(pad) &amp;&amp; uavCanPlace(uav, rpUp(pad))) {
+                                BfsNode node = {pad.upI, 1, pad.upI};
+                                bfsPush(queue, node);
+                        }
+                        if (rpHasRight(pad) &amp;&amp; uavCanPlace(uav, rpRight(pad))) {
+                                BfsNode node = {pad.rightI, 1, pad.rightI};
+                                bfsPush(queue, node);
+                        }
+                        if (rpHasDown(pad) &amp;&amp; uavCanPlace(uav, rpDown(pad))) {
+                                BfsNode node = {pad.downI, 1, pad.downI};
+                                bfsPush(queue, node);
+                        }
+                        if (rpHasLeft(pad) &amp;&amp; uavCanPlace(uav, rpLeft(pad))) {
+                                BfsNode node = {pad.leftI, 1, pad.leftI};
+                                bfsPush(queue, node);
+                        }
+
+                        while (queue.size &gt; 0) {
+                                BfsNode node = bfsPop(queue);
+                                pad = rpI(node.padIndex);
+                                if (
+                                        uav.packageSize == sizeEmpty &amp;&amp; pad.type == rtX
+                                        || uav.packageSize != sizeEmpty &amp;&amp; (pad.type == rtY &amp;&amp; pad.type == rtZ)
+                                ) {
+                                        uav.nextPadIndex = node.padIndex;
+                                        queue.size = 0; // break
+                                } else {
+                                        int newWeight = node.weight + 1;
+                                        if (rpHasUp(pad) &amp;&amp; uavCanPlace(uav, rpUp(pad))) {
+                                                BfsNode node = {pad.upI, newWeight, node.firstPadIndex};
+                                                bfsPush(queue, node);
+                                        }
+                                        if (rpHasRight(pad) &amp;&amp; uavCanPlace(uav, rpRight(pad))) {
+                                                BfsNode node = {pad.rightI, newWeight, node.firstPadIndex};
+                                                bfsPush(queue, node);
+                                        }
+                                        if (rpHasDown(pad) &amp;&amp; uavCanPlace(uav, rpDown(pad))) {
+                                                BfsNode node = {pad.downI, newWeight, node.firstPadIndex};
+                                                bfsPush(queue, node);
+                                        }
+                                        if (rpHasLeft(pad) &amp;&amp; uavCanPlace(uav, rpLeft(pad))) {
+                                                BfsNode node = {pad.leftI, newWeight, node.firstPadIndex};
+                                                bfsPush(queue, node);
+                                        }
+                                }
+                        }
+                }
+                u += 1;
+	}
+}
+</declaration><location id="id3" x="-312" y="-216"><name x="-322" y="-246">Synchronized</name></location><location id="id4" x="-592" y="-248"><name x="-602" y="-278">Initializing</name></location><init ref="id4"/><transition><source ref="id4"/><target ref="id3"/><label kind="guard" x="-544" y="-256">uavsRegistered == maxUavs</label><label kind="synchronisation" x="-512" y="-224">uavsSynchronized!</label></transition></template><system>uavA = UAVTpl(sizeSmall, startPadI);
 uavB = UAVTpl(sizeLarge, startPadI);
 uavC = UAVTpl(uavBoth, startPadI);
 
