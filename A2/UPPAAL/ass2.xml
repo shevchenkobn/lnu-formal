@@ -3,6 +3,7 @@
  */
 int containerSmallCount = 10;
 int containerLargeCount = 10;
+const int maxUavs = 3;
 
 /**
  * Implementation
@@ -97,15 +98,25 @@ RoadPad rpRight(RoadPad pad) {
 /**
  * UAV below
  */
-/*
+
 
 typedef struct {
 	UavType type;
 	OptionalSize packageSize;
-	RoadPad pad;
+	int padIndex;
 } UAV;
 
-bool uavCanPlace(UAV uav, RoadPad pad) {
+UAV uavs[maxUavs] = {{1, 0, 0}, {1, 0, 0}, {1, 0, 0}};
+int uavsRegistered = 0;
+
+UAV registerAtX(UavType type) {
+	UAV uav = {type, 0, startPadI};
+	uavs[uavsRegistered] = uav;
+	uavsRegistered += 1;
+	return uav;
+}
+
+/*bool uavCanPlace(UAV uav, RoadPad pad) {
 	return pad.lane - uav.packageSize &gt; 0;
 }
 
@@ -124,7 +135,7 @@ bool uavCanLoad(UAV uav, Size size) {
 	return uavIsLoaded(uav) &amp;&amp; (uav.type == uavBoth || uav.type == size);
 }
 */
-</declaration><template><name>UAV</name><parameter>const UavType type, const int startPadIndex</parameter><declaration>// const UAV uav = {type, -1, padIndex}; // causes IOException: Server connection lost T_T
+</declaration><template><name>UAVTpl</name><parameter>const UavType type, const int startPadIndex</parameter><declaration>// const UAV uav = {type, -1, padIndex}; // causes IOException: Server connection lost T_T
 OptionalSize container = sizeEmpty;
 int padIndex = startPadIndex;
 RoadPad pad = rpI(startPadIndex);
@@ -135,6 +146,12 @@ const State loading = 1;
 const State unloading = 2;
 
 State currentState = unloading;
+
+UAV uav;
+
+void fuckYou() {
+	uav = registerAtX(type);
+}
 
 int pathIndexes[padCount] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
 int pathI = 0;
@@ -164,9 +181,9 @@ void unload() {
 	container = sizeEmpty;
 	currentState = waiting;
 }
-</declaration><location id="id0" x="-800" y="-224"></location><location id="id1" x="-472" y="-232"></location><location id="id2" x="-472" y="-16"></location><init ref="id2"/><transition><source ref="id2"/><target ref="id2"/><label kind="guard" x="-584" y="80">currentState == unloading</label><label kind="assignment" x="-504" y="104">unload()</label><nail x="-576" y="104"/><nail x="-424" y="104"/></transition><transition><source ref="id0"/><target ref="id2"/><label kind="guard" x="-632" y="-128">pad.type == rtRoad</label></transition><transition><source ref="id1"/><target ref="id2"/><label kind="guard" x="-432" y="-256">!canMove()</label><nail x="-328" y="-232"/></transition><transition><source ref="id0"/><target ref="id2"/><label kind="guard" x="-1048" y="40">container != sizeEmpty &amp;&amp; (pad.type == rtY || pad.type == rtZ)</label><label kind="assignment" x="-944" y="16">currentState = unloading</label><nail x="-832" y="40"/></transition><transition><source ref="id1"/><target ref="id0"/><label kind="guard" x="-656" y="-248">canMove()</label><label kind="assignment" x="-632" y="-224">move()</label></transition><transition><source ref="id2"/><target ref="id1"/><label kind="guard" x="-464" y="-192">currentState == waiting</label></transition></template><template><name>Controller</name><location id="id3" x="0" y="0"></location><init ref="id3"/></template><system>uavA = UAV(sizeSmall, startPadI);
-uavB = UAV(sizeLarge, startPadI);
-uavC = UAV(uavBoth, startPadI);
+</declaration><location id="id0" x="-800" y="-224"><name x="-810" y="-254">Moved</name></location><location id="id1" x="-472" y="-232"><name x="-528" y="-264">TryingMoving</name></location><location id="id2" x="-472" y="-16"><name x="-456" y="-24">Default</name></location><init ref="id2"/><transition><source ref="id2"/><target ref="id2"/><label kind="guard" x="-584" y="80">currentState == unloading</label><label kind="assignment" x="-504" y="104">unload()</label><nail x="-576" y="104"/><nail x="-424" y="104"/></transition><transition><source ref="id0"/><target ref="id2"/><label kind="guard" x="-632" y="-128">pad.type == rtRoad</label></transition><transition><source ref="id1"/><target ref="id2"/><label kind="guard" x="-432" y="-256">!canMove()</label><nail x="-328" y="-232"/></transition><transition><source ref="id0"/><target ref="id2"/><label kind="guard" x="-1048" y="40">container != sizeEmpty &amp;&amp; (pad.type == rtY || pad.type == rtZ)</label><label kind="assignment" x="-944" y="16">currentState = unloading</label><nail x="-832" y="40"/></transition><transition><source ref="id1"/><target ref="id0"/><label kind="guard" x="-656" y="-248">canMove()</label><label kind="assignment" x="-632" y="-224">move()</label></transition><transition><source ref="id2"/><target ref="id1"/><label kind="guard" x="-464" y="-192">currentState == waiting</label><label kind="assignment" x="-496" y="-120">fuckYou()</label></transition></template><template><name>Controller</name><location id="id3" x="0" y="0"></location><init ref="id3"/></template><system>uavA = UAVTpl(sizeSmall, startPadI);
+uavB = UAVTpl(sizeLarge, startPadI);
+uavC = UAVTpl(uavBoth, startPadI);
 
 
 
