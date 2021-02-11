@@ -51,9 +51,6 @@ const Size sizeSmall = 1;
 const Size sizeLarge = 2;
 const UavType uavSizeBoth = 3;
 
-int rtYContainerCount = 0;
-int rtZContainerCount = 0;
-
 typedef struct {
 	int upI;
 	int downI;
@@ -228,11 +225,12 @@ void unload() {
 	container = sizeEmpty;
 	currentState = waiting;
 }
-*/</declaration><location id="id0" x="-144" y="216"><name x="-128" y="208">Loaded</name></location><location id="id1" x="-136" y="40"><name x="-120" y="24">Synchronized</name></location><location id="id2" x="-312" y="32"><name x="-322" y="2">Started</name></location><location id="id3" x="-520" y="-48"><name x="-504" y="-56">Spawned</name></location><init ref="id3"/><transition><source ref="id1"/><target ref="id1"/><label kind="guard" x="192" y="-144">uavs[uavIndex].currentState == uavMoving
-&amp;&amp; isAtGarage()</label><label kind="assignment" x="192" y="-112">uavs[uavIndex].currentState = uavWaiting</label><nail x="-128" y="32"/><nail x="160" y="-152"/><nail x="240" y="-32"/></transition><transition><source ref="id1"/><target ref="id1"/><label kind="guard" x="-248" y="-216">uavs[uavIndex].currentState == uavMoving
+*/</declaration><location id="id0" x="-144" y="216"><name x="-128" y="208">Loaded</name></location><location id="id1" x="-136" y="40"><name x="-120" y="24">Synchronized</name></location><location id="id2" x="-312" y="32"><name x="-322" y="2">Started</name></location><location id="id3" x="-520" y="-48"><name x="-504" y="-56">Spawned</name></location><init ref="id3"/><transition><source ref="id1"/><target ref="id1"/><label kind="guard" x="192" y="-152">uavs[uavIndex].currentState == uavMoving
+&amp;&amp; uavIsEmpty(uavs[uavIndex])
+&amp;&amp; isAtGarage()</label><label kind="assignment" x="200" y="-112">uavs[uavIndex].currentState = uavWaiting</label><nail x="-128" y="32"/><nail x="160" y="-152"/><nail x="240" y="-32"/></transition><transition><source ref="id1"/><target ref="id1"/><label kind="guard" x="-248" y="-216">uavs[uavIndex].currentState == uavMoving
 &amp;&amp; !uavIsEmpty(uavs[uavIndex])
-&amp;&amp; !isAtUnloadingPoint()</label><label kind="assignment" x="-184" y="-168">unload()</label><nail x="-16" y="-168"/><nail x="-272" y="-168"/></transition><transition><source ref="id1"/><target ref="id1"/><label kind="guard" x="256" y="128">uavs[uavIndex].currentState == uavMoving
-&amp;&amp; canMove()</label><label kind="assignment" x="256" y="160">move()</label><nail x="256" y="280"/><nail x="256" y="80"/></transition><transition><source ref="id0"/><target ref="id1"/><label kind="assignment" x="-560" y="88">uavs[uavIndex].currentState = uavMoving</label><nail x="-344" y="144"/></transition><transition><source ref="id1"/><target ref="id0"/><label kind="guard" x="-248" y="160">uavs[uavIndex].currentState == uavLoading</label></transition><transition><source ref="id2"/><target ref="id1"/><label kind="synchronisation" x="-304" y="40">uavsSynchronized?</label></transition><transition><source ref="id3"/><target ref="id2"/><label kind="assignment" x="-476" y="-8">initialize()</label></transition></template><template><name>Controller</name><declaration>/*bool hasIdleUavs() {
+&amp;&amp; isAtUnloadingPoint()</label><label kind="assignment" x="-184" y="-168">unload()</label><nail x="-16" y="-168"/><nail x="-272" y="-168"/></transition><transition><source ref="id1"/><target ref="id1"/><label kind="guard" x="264" y="128">uavs[uavIndex].currentState == uavMoving
+&amp;&amp; canMove()</label><label kind="assignment" x="264" y="160">move()</label><nail x="256" y="280"/><nail x="256" y="80"/></transition><transition><source ref="id0"/><target ref="id1"/><label kind="assignment" x="-560" y="88">uavs[uavIndex].currentState = uavMoving</label><nail x="-344" y="144"/></transition><transition><source ref="id1"/><target ref="id0"/><label kind="guard" x="-248" y="160">uavs[uavIndex].currentState == uavLoading</label></transition><transition><source ref="id2"/><target ref="id1"/><label kind="synchronisation" x="-304" y="40">uavsSynchronized?</label></transition><transition><source ref="id3"/><target ref="id2"/><label kind="assignment" x="-476" y="-8">initialize()</label></transition></template><template><name>Controller</name><declaration>/*bool hasIdleUavs() {
 	return exists (i : int[0,maxUavs - 1]) uavs[i].currentState == uavWaiting;
 }*/
 
