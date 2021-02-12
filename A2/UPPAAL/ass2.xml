@@ -43,7 +43,6 @@ int max(int a, int b) {
 // Solution
 typedef int[1,2] Size;
 typedef int[0,2] OptionalSize;
-typedef int[0,2] FreeLane;
 typedef int[1,3] UavType;
 
 const OptionalSize sizeEmpty = 0;
@@ -57,7 +56,7 @@ typedef struct {
 	int leftI;
 	int rightI;
 	RoadPadType type;
-	FreeLane lane;
+	int lane;
 } RoadPad;
 
 const int padCount = 25;
@@ -202,12 +201,12 @@ bool canMove() {
 void move() {
         UAV uav = uavs[uavIndex];
         Size laneSize = uavLaneSize(uav);
-        /*if (map[uav.nextPadIndex].type != rtX) {
+        if (map[uav.nextPadIndex].type != rtX) {
                 map[uav.nextPadIndex].lane -= laneSize;
-        }*/
+        }
         map[uav.padIndex].lane += laneSize;
-        /*uavs[uavIndex].padIndex = uav.nextPadIndex;
-        uavs[uavIndex].nextPadIndex = -1;*/
+        uavs[uavIndex].padIndex = uav.nextPadIndex;
+        uavs[uavIndex].nextPadIndex = -1;
 }
 
 void unload() {
