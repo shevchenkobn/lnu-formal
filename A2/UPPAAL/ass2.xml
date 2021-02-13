@@ -132,6 +132,10 @@ typedef struct {
 	OptionalSize packageSize;
 	UavState currentState;
 	int padIndex;
+	int pathIndexes[padCount];
+	int pathCount;
+	bool cannotMove;
+
 	int nextPadIndex;
 } UAV;
 
@@ -172,22 +176,25 @@ bool uavIsAtGarage(UAV uav) {
 bool uavIsAtDestination(UAV uav) {
 	return uavIsAtGarage(uav) &amp;&amp; uavIsEmpty(uav) || uavIsAtUnloadingPoint(uav) &amp;&amp; !uavIsEmpty(uav);
 }
-/*
-// check before calling
-void uavPlace(UAV uav, RoadPad pad) {
-	pad.lane -= uav.packageSize + 1;
-	uav.pad.lane += uav.packageSize + 1;
-	uav.pad = pad;
+
+bool uavHasPath(UAV uav) {
+	return uav.pathCount &gt; 0;
 }
 
-bool uavIsLoaded(UAV uav) {
-	return uav.packageSize &gt;= 0;
+bool uavCanMoveNext(UAV uav) {
+	return uavCanPlace(uav, rpI(uav.pathIndexes[0]))
 }
 
-bool uavCanLoad(UAV uav, Size size) {
-	return uavIsLoaded(uav) &amp;&amp; (uav.type == uavBoth || uav.type == size);
+int uavPopPathIndex(int uavIndex) {
+	UAV uav = uavs[uavIndex];
+	int first = uav.pathIndexes[0];
+	int i = 1;
+	while (i &lt; uav.pathCount) {
+		uavs[uavIndex].pathIndexes[i - 1] = uav.pathIndexes[i];
+	}
+	uavs[uavIndex].pathCount -= 1;
+	return first;
 }
-*/
 </declaration><template><name>UAVTpl</name><parameter>const UavType type, const int startPadIndex</parameter><declaration>int uavIndex;
 
 void initialize() {
@@ -222,16 +229,7 @@ void unload() {
         uavs[uavIndex].currentState = uavMoving;
         //}
 }
-
-/*int pathIndexes[padCount] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
-int pathI = 0;
-int pathLength = -1;
-
-bool canMove() {
-	int nextI = pathIndexes[pathI + 1];
-	return nextI &gt;= 0 &amp;&amp; nextI &lt; pathLength;
-}
-*/</declaration><location id="id0" x="-128" y="-216"><name x="-138" y="-246">Unloading</name></location><location id="id1" x="-144" y="216"><name x="-128" y="208">Loaded</name></location><location id="id2" x="-136" y="40"><name x="-120" y="24">Synchronized</name></location><location id="id3" x="-312" y="32"><name x="-322" y="2">Started</name></location><location id="id4" x="-520" y="-48"><name x="-504" y="-56">Spawned</name></location><init ref="id4"/><transition><source ref="id0"/><target ref="id2"/><label kind="assignment" x="-352" y="-216">unload()</label><nail x="-360" y="-192"/></transition><transition><source ref="id2"/><target ref="id0"/><label kind="guard" x="-248" y="-184">uavs[uavIndex].currentState == uavMoving
+</declaration><location id="id0" x="-128" y="-216"><name x="-138" y="-246">Unloading</name></location><location id="id1" x="-144" y="216"><name x="-128" y="208">Loaded</name></location><location id="id2" x="-136" y="40"><name x="-120" y="24">Synchronized</name></location><location id="id3" x="-312" y="32"><name x="-322" y="2">Started</name></location><location id="id4" x="-520" y="-48"><name x="-504" y="-56">Spawned</name></location><init ref="id4"/><transition><source ref="id0"/><target ref="id2"/><label kind="assignment" x="-352" y="-216">unload()</label><nail x="-360" y="-192"/></transition><transition><source ref="id2"/><target ref="id0"/><label kind="guard" x="-248" y="-184">uavs[uavIndex].currentState == uavMoving
 &amp;&amp; !uavIsEmpty(uavs[uavIndex])
 &amp;&amp; uavIsAtUnloadingPoint(uavs[uavIndex])</label><label kind="assignment" x="-248" y="-144">uavs[uavIndex].currentState = uavUnloading</label></transition><transition><source ref="id2"/><target ref="id2"/><label kind="guard" x="192" y="-152">uavs[uavIndex].currentState == uavMoving
 &amp;&amp; uavIsEmpty(uavs[uavIndex])
@@ -304,31 +302,29 @@ void dispatchSmallSizeUav() {
  * BFS Implementation
  */
 typedef struct {
-	int padIndex;
-	int weight;
-	int firstPadIndex;
+	int prevIndex;
+	int pathCount;
 } BfsNode;
-const BfsNode nullBfsNode = {0, 0, 0};
+const BfsNode nullBfsNode = {0, padCount};
 
 typedef struct {
 	BfsNode path[padCount];
+        int queue[padCount];
 	int size;
         bool visited[padCount];
+
 } BfsQueue;
 BfsQueue queue;
 
-void bfsMarkVisited(int padIndex) {
-        queue.visited[padIndex] = true;
-}
-
-void bfsTryPush(BfsNode node) {
-        int padIndex = node.padIndex;
-        if (!queue.visited[padIndex]) {
+void bfsTryPush(int padIndex, BfsNode node) {
+        // if (!queue.visited[padIndex] &amp;&amp; queue.path[padIndex].pathCount &lt; node.pathCount) {
+        if (queue.path[padIndex].pathCount &lt; node.pathCount) {
                 int i = 0;
                 bool inserted = false;
                 while (i &lt; queue.size) {
+                        BfsNode other = queue.path[queue.queue[i]];
                         if (!inserted) {
-                                if (queue.path[i].weight &lt; node.weight) {
+                                if (other.pathCount &lt; node.pathCount) {
                                         i -= 1;
                                         inserted = true;
                                 }
@@ -339,8 +335,10 @@ void bfsTryPush(BfsNode node) {
                         i += 1;
                 }
                 queue.path[i] = node;
-                bfsMarkVisited(padIndex);
+                // queue.path[size] = node;
                 queue.size += 1;
+                queue.visited[padIndex] = true;
+                queue.path[padIndex] = node;
         }
 }
 
@@ -348,11 +346,11 @@ bool bfsIsEmpty() {
         return queue.size == 0;
 }
 
-BfsNode bfsPop() {
-        BfsNode first = queue.path[0];
+int bfsPop() {
+        BfsNode first = queue.queue[0];
         int i = 1;
         while (i &lt; queue.size) {
-                queue.path[i - 1] = queue.path[i];
+                queue.queue[i - 1] = queue.queue[i];
                 i += 1;
         }
         queue.size -= 1;
@@ -364,57 +362,47 @@ void calculatePaths() {
 	while (u &lt; maxUavs) {
 		UAV uav = uavs[u];
                 RoadPad pad = rpI(uav.padIndex);
-                if (uav.currentState == uavMoving &amp;&amp; !uavIsAtDestination(uav)) {
+                // if (uav.currentState == uavMoving &amp;&amp; !uavIsAtDestination(uav)) {
+                if (uav.cannotMove) {
                         BfsQueue _q = {
                                 {nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode},
+                                {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
                                 0,
                                 {false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false}
                         };
-                        BfsNode node = nullBfsNode;
+                        BfsNode node = {-1, 0};
                         queue = _q;
-                        bfsMarkVisited(uav.padIndex);
-                        if (rpHasUp(pad) &amp;&amp; uavCanPlace(uav, rpUp(pad))) {
-                                BfsNode node = {pad.upI, 1, pad.upI};
-                                bfsTryPush(node);
-                        }
-                        if (rpHasRight(pad) &amp;&amp; uavCanPlace(uav, rpRight(pad))) {
-                                BfsNode node = {pad.rightI, 1, pad.rightI};
-                                bfsTryPush(node);
-                        }
-                        if (rpHasDown(pad) &amp;&amp; uavCanPlace(uav, rpDown(pad))) {
-                                BfsNode node = {pad.downI, 1, pad.downI};
-                                bfsTryPush(node);
-                        }
-                        if (rpHasLeft(pad) &amp;&amp; uavCanPlace(uav, rpLeft(pad))) {
-                                BfsNode node = {pad.leftI, 1, pad.leftI};
-                                bfsTryPush(node);
-                        }
+                        bfsTryPush(uav.padIndex, node);
                         while (!bfsIsEmpty()) {
-                                node = bfsPop();
-                                pad = rpI(node.padIndex);
+                                int padIndex = bfsPop();
+                                pad = rpI(padIndex);
                                 if (
                                         pad.type == rtX &amp;&amp; uavIsEmpty(uav)
                                         || (pad.type == rtY || pad.type == rtZ) &amp;&amp; !uavIsEmpty(uav)
                                 ) {
-                                        uavs[u].nextPadIndex = node.firstPadIndex;
+                                        BfsNode node = queue.path[padIndex];
+                                        int i = node.padCount - 1;
+                                        uavs[u].pathCount = node.padCount;
+                                        while (node.pathCount &gt; 0) {
+                                                node = queue.path[padIndex];
+                                                uavs[u].pathIndexes[i] = padIndex;
+                                                padIndex = node.prevIndex;
+                                                i -= 1;
+                                        }
                                         queue.size = 0; // break
                                 } else {
-                                        int newWeight = node.weight + 1;
+                                        BfsNode node = {padIndex, queue.path[padIndex].pathCount + 1};
                                         if (rpHasUp(pad) &amp;&amp; uavCanPlace(uav, rpUp(pad))) {
-                                                BfsNode node = {pad.upI, newWeight, node.firstPadIndex};
-                                                bfsTryPush(node);
+                                                bfsTryPush(pad.upI, node);
                                         }
                                         if (rpHasRight(pad) &amp;&amp; uavCanPlace(uav, rpRight(pad))) {
-                                                BfsNode node = {pad.rightI, newWeight, node.firstPadIndex};
-                                                bfsTryPush(node);
+                                                bfsTryPush(pad.rightI, node);
                                         }
                                         if (rpHasDown(pad) &amp;&amp; uavCanPlace(uav, rpDown(pad))) {
-                                                BfsNode node = {pad.downI, newWeight, node.firstPadIndex};
-                                                bfsTryPush(node);
+                                                bfsTryPush(pad.downI, node);
                                         }
                                         if (rpHasLeft(pad) &amp;&amp; uavCanPlace(uav, rpLeft(pad))) {
-                                                BfsNode node = {pad.leftI, newWeight, node.firstPadIndex};
-                                                bfsTryPush(node);
+                                                bfsTryPush(pad.leftI, node);
                                         }
                                 }
                         }
