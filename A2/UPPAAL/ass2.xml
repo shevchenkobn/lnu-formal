@@ -242,8 +242,7 @@ void unload() {
 }
 </declaration><location id="id0" x="-128" y="-216"><name x="-138" y="-246">Unloading</name></location><location id="id1" x="-144" y="216"><name x="-128" y="208">Loaded</name></location><location id="id2" x="-136" y="40"><name x="-96" y="32">Synchronized</name></location><location id="id3" x="-312" y="32"><name x="-322" y="2">Started</name></location><location id="id4" x="-520" y="-48"><name x="-504" y="-56">Spawned</name></location><init ref="id4"/><transition><source ref="id2"/><target ref="id2"/><label kind="guard" x="256" y="48">uavs[uavIndex].currentState == uavMoving
 &amp;&amp; uavHasPath(uavs[uavIndex])
-&amp;&amp; !uavCanMoveNext(uavs[uavIndex])</label><label kind="assignment" x="248" y="88">uavs[uavIndex].cannotMove = true;
-uavs[uavIndex].cannotMove = false;</label><nail x="256" y="-24"/><nail x="232" y="192"/></transition><transition><source ref="id0"/><target ref="id2"/><label kind="assignment" x="-352" y="-216">unload()</label><nail x="-360" y="-192"/></transition><transition><source ref="id2"/><target ref="id0"/><label kind="guard" x="-248" y="-184">uavs[uavIndex].currentState == uavMoving
+&amp;&amp; !uavCanMoveNext(uavs[uavIndex])</label><label kind="assignment" x="248" y="88">uavs[uavIndex].cannotMove = true</label><nail x="256" y="-24"/><nail x="232" y="192"/></transition><transition><source ref="id0"/><target ref="id2"/><label kind="assignment" x="-352" y="-216">unload()</label><nail x="-360" y="-192"/></transition><transition><source ref="id2"/><target ref="id0"/><label kind="guard" x="-248" y="-184">uavs[uavIndex].currentState == uavMoving
 &amp;&amp; !uavIsEmpty(uavs[uavIndex])
 &amp;&amp; uavIsAtUnloadingPoint(uavs[uavIndex])</label><label kind="assignment" x="-248" y="-144">uavs[uavIndex].currentState = uavUnloading</label></transition><transition><source ref="id2"/><target ref="id2"/><label kind="guard" x="192" y="-152">uavs[uavIndex].currentState == uavMoving
 &amp;&amp; uavIsEmpty(uavs[uavIndex])
