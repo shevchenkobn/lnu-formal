@@ -30,7 +30,6 @@ ContainerCount containerCount[roadPadTypes] = {
 	{0, 0}, // rtY
 	{0, 0} // rtZ
 };
-const int maxUavs = 3;
 
 /**
  * Implementation
@@ -137,8 +136,9 @@ typedef struct {
 	bool cannotMove;
 } UAV;
 
+const int maxUavs = 1;
 const UAV nullUav = {1, 0, 0, 0, {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1}, 0, false};
-UAV uavs[maxUavs] = {nullUav, nullUav, nullUav};
+UAV uavs[maxUavs] = {nullUav};
 int uavsRegistered = 0;
 broadcast chan uavsSynchronized;
 
@@ -236,7 +236,9 @@ void unload() {
         } else {
                 containerCount[pad.type].small += 1;
         }
+        map[uav.padIndex].lane += uavLaneSize(uavs[uavIndex]);
         uavs[uavIndex].packageSize = sizeEmpty;
+        map[uav.padIndex].lane -= uavLaneSize(uavs[uavIndex]);
         uavs[uavIndex].currentState = uavMoving;
         uavs[uavIndex].cannotMove = true;
         //}
@@ -431,16 +433,18 @@ void calculatePaths() {
 	}
 }
 </declaration><location id="id5" x="-832" y="-320"><name x="-842" y="-350">TurnedOff</name></location><location id="id6" x="-296" y="-32"><name x="-448" y="-24">HasLargeContainers</name></location><location id="id7" x="-304" y="-216"><name x="-344" y="-256">Synchronized</name></location><location id="id8" x="-584" y="-216"><name x="-616" y="-248">Initializing</name></location><init ref="id8"/><transition><source ref="id6"/><target ref="id7"/><label kind="guard" x="-40" y="-80">!hasIdleLargeSizeUav()
-&amp;&amp; !hasIdleSmallSizeUav()</label><label kind="assignment" x="-32" y="-48">calculatePaths()</label><nail x="-32" y="40"/><nail x="48" y="-104"/></transition><transition><source ref="id7"/><target ref="id7"/><label kind="guard" x="-224" y="-400">containerCount[rtX].large == 0
-&amp;&amp; containerCount[rtX].small == 0</label><label kind="assignment" x="-208" y="-360">calculatePaths()</label><nail x="-304" y="-224"/><nail x="-408" y="-408"/><nail x="-160" y="-328"/></transition><transition><source ref="id7"/><target ref="id5"/><label kind="guard" x="-752" y="-344">containerCount[rtX].large == 0
+&amp;&amp; !hasIdleSmallSizeUav()
+&amp;&amp; needsPathFinding()</label><label kind="assignment" x="-40" y="-40">calculatePaths()</label><nail x="-32" y="40"/><nail x="48" y="-104"/></transition><transition><source ref="id7"/><target ref="id7"/><label kind="guard" x="-224" y="-400">containerCount[rtX].large == 0
+&amp;&amp; containerCount[rtX].small == 0
+&amp;&amp; needsPathFinding()</label><label kind="assignment" x="-208" y="-360">calculatePaths()</label><nail x="-304" y="-224"/><nail x="-408" y="-408"/><nail x="-160" y="-328"/></transition><transition><source ref="id7"/><target ref="id5"/><label kind="guard" x="-752" y="-344">containerCount[rtX].large == 0
 &amp;&amp; containerCount[rtX].small == 0
 &amp;&amp; allIdle()</label></transition><transition><source ref="id6"/><target ref="id7"/><label kind="guard" x="-112" y="-232">(containerCount[rtX].large == 0
 || !hasIdleLargeSizeUav())
 &amp;&amp; containerCount[rtX].small &gt; 0
 &amp;&amp; hasIdleSmallSizeUav()</label><label kind="assignment" x="-116" y="-174">dispatchSmallSizeUav()</label><nail x="-120" y="-32"/><nail x="-120" y="-248"/></transition><transition><source ref="id6"/><target ref="id7"/><label kind="guard" x="-504" y="-152">containerCount[rtX].large &gt; 0
 &amp;&amp; hasIdleLargeSizeUav()</label><label kind="assignment" x="-512" y="-120">dispatchLargeSizeUav()</label><nail x="-464" y="-80"/><nail x="-464" y="-184"/></transition><transition><source ref="id7"/><target ref="id6"/><label kind="guard" x="-424" y="-88">containerCount[rtX].large &gt; 0
-|| containerCount[rtX].small &gt; 0</label><nail x="-272" y="-112"/></transition><transition><source ref="id8"/><target ref="id7"/><label kind="guard" x="-568" y="-232">uavsRegistered == maxUavs</label><label kind="synchronisation" x="-536" y="-216">uavsSynchronized!</label></transition></template><system>uavA = UAVTpl(sizeSmall);
-uavB = UAVTpl(sizeLarge);
-uavC = UAVTpl(uavSizeBoth);
+|| containerCount[rtX].small &gt; 0</label><nail x="-272" y="-112"/></transition><transition><source ref="id8"/><target ref="id7"/><label kind="guard" x="-568" y="-232">uavsRegistered == maxUavs</label><label kind="synchronisation" x="-536" y="-216">uavsSynchronized!</label></transition></template><system>uavA = UAVTpl(sizeLarge);
+//uavB = UAVTpl(sizeLarge);
+//uavC = UAVTpl(uavSizeBoth);
 
-system uavA, uavB, uavC, Controller;</system></nta>
+system uavA, Controller;</system></nta>
