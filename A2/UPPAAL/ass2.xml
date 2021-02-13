@@ -251,6 +251,10 @@ void unload() {
         return forall (i : int[0,maxUavs - 1]) uavs[i].currentState == uavWaiting;
 }
 
+bool needsPathFinding() {
+        return exists (i : int[0,maxUavs - 1]) uavs[i].cannotMove;
+}
+
 bool hasIdleSmallSizeUav() {
 	return exists (i : int[0,maxUavs - 1]) uavs[i].currentState == uavWaiting &amp;&amp; (uavs[i].type == sizeSmall || uavs[i].type == uavSizeBoth);
 }
@@ -324,7 +328,6 @@ typedef struct {
 	BfsNode path[padCount];
         int queue[padCount];
 	int size;
-        bool visited[padCount];
 
 } BfsQueue;
 BfsQueue queue;
@@ -333,6 +336,7 @@ void bfsTryPush(int padIndex, BfsNode node) {
         // if (!queue.visited[padIndex] &amp;&amp; queue.path[padIndex].pathCount &lt; node.pathCount) {
         if (node.pathCount &lt; queue.path[padIndex].pathCount) {
                 int i = 0;
+                int currentIndex = padIndex;
                 bool inserted = false;
                 while (i &lt; queue.size) {
                         BfsNode other = queue.path[queue.queue[i]];
@@ -343,14 +347,12 @@ void bfsTryPush(int padIndex, BfsNode node) {
                                 }
                         } else {
                                 meta int temp;
-                                temp = queue.queue[i]; queue.queue[i] = padIndex; padIndex = temp;
+                                temp = queue.queue[i]; queue.queue[i] = currentIndex; currentIndex = temp;
                         }
                         i += 1;
                 }
                 queue.queue[i] = padIndex;
-                // queue.path[size] = node;
                 queue.size += 1;
-                queue.visited[padIndex] = true;
                 queue.path[padIndex] = node;
         }
 }
@@ -380,13 +382,13 @@ void calculatePaths() {
                         BfsQueue _q = {
                                 {nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode},
                                 {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
-                                0,
-                                {false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false}
+                                0
                         };
                         BfsNode node = {-1, 0};
+                        int j = 0;
                         queue = _q;
                         bfsTryPush(uav.padIndex, node);
-                        while (!bfsIsEmpty()) {
+                        while (!bfsIsEmpty() &amp;&amp; j &lt; 300) {
                                 int padIndex;
                                 padIndex = bfsPop();
                                 // uavs[u].pathIndexes[0] = padIndex;// == -1 ? 18 : 24
@@ -397,14 +399,13 @@ void calculatePaths() {
                                 ) {
                                         BfsNode node = queue.path[padIndex];
                                         int i = node.pathCount - 1;
-                                        // uavs[u].pathCount = node.pathCount;
-                                        while (i &gt;= 0) {//node.pathCount &gt; 0 &amp;&amp; 
+                                        uavs[u].pathCount = node.pathCount;
+                                        while (i &gt;= 0) {
                                                 uavs[u].pathIndexes[i] = padIndex;
                                                 padIndex = node.prevIndex;
                                                 node = queue.path[padIndex];
                                                 i -= 1;
                                         }
-                                        // uavs[u].pathIndexes[0] = 18;
                                         queue.size = 0; // break
                                 } else {
                                         BfsNode node = {padIndex, queue.path[padIndex].pathCount + 1};
@@ -421,6 +422,7 @@ void calculatePaths() {
                                                 bfsTryPush(pad.leftI, node);
                                         }
                                 }
+                                // j += 1;
                         }
                 }
                 u += 1;
