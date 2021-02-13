@@ -26,7 +26,7 @@ bool isContainerStorage(RoadPadType roadPadType) {
 // Map type to ContainerCount
 ContainerCount containerCount[roadPadTypes] = {
 	{-1, -1}, // dummy for index 0
-	{10, 10}, // rtX
+	{4, 4}, // rtX
 	{0, 0}, // rtY
 	{0, 0} // rtZ
 };
@@ -422,14 +422,16 @@ void calculatePaths() {
                 u += 1;
 	}
 }
-</declaration><location id="id5" x="-80" y="72"><name x="-112" y="88">UpdatingPaths</name></location><location id="id6" x="-584" y="-288"><name x="-594" y="-318">TurnedOff</name></location><location id="id7" x="-296" y="-32"><name x="-448" y="-24">HasLargeContainers</name></location><location id="id8" x="-312" y="-216"><name x="-352" y="-256">Synchronized</name></location><location id="id9" x="-584" y="-216"><name x="-616" y="-248">Initializing</name></location><init ref="id9"/><transition><source ref="id5"/><target ref="id8"/><label kind="assignment" x="80" y="-48">calculatePaths()</label><nail x="80" y="72"/><nail x="80" y="-80"/></transition><transition><source ref="id7"/><target ref="id5"/><label kind="guard" x="-368" y="72">!hasIdleLargeSizeUav()
-&amp;&amp; containerCount[rtX].small &gt; 0
-&amp;&amp; !hasIdleSmallSizeUav()</label><nail x="-296" y="72"/></transition><transition><source ref="id7"/><target ref="id5"/><label kind="guard" x="-176" y="-8">!hasIdleLargeSizeUav()
-&amp;&amp; containerCount[rtX].small == 0</label></transition><transition><source ref="id8"/><target ref="id6"/><label kind="guard" x="-520" y="-312">containerCount[rtX].large == 0
+</declaration><location id="id5" x="-80" y="72"><name x="-112" y="88">UpdatingPaths</name></location><location id="id6" x="-584" y="-288"><name x="-594" y="-318">TurnedOff</name></location><location id="id7" x="-296" y="-32"><name x="-448" y="-24">HasLargeContainers</name></location><location id="id8" x="-312" y="-216"><name x="-352" y="-256">Synchronized</name></location><location id="id9" x="-584" y="-216"><name x="-616" y="-248">Initializing</name></location><init ref="id9"/><transition><source ref="id8"/><target ref="id5"/><label kind="guard" x="-200" y="-16">containerCount[rtX].large == 0
+&amp;&amp; containerCount[rtX].small == 0</label></transition><transition><source ref="id5"/><target ref="id8"/><label kind="assignment" x="80" y="-48">calculatePaths()</label><nail x="80" y="72"/><nail x="80" y="-80"/></transition><transition><source ref="id7"/><target ref="id5"/><label kind="guard" x="-368" y="72">!hasIdleLargeSizeUav()
+&amp;&amp; !hasIdleSmallSizeUav()</label><nail x="-296" y="72"/></transition><transition><source ref="id8"/><target ref="id6"/><label kind="guard" x="-520" y="-312">containerCount[rtX].large == 0
 &amp;&amp; containerCount[rtX].small == 0
-&amp;&amp; allIdle()</label></transition><transition><source ref="id7"/><target ref="id8"/><label kind="guard" x="-112" y="-224">!hasIdleLargeSizeUav()
+&amp;&amp; allIdle()</label></transition><transition><source ref="id7"/><target ref="id8"/><label kind="guard" x="-112" y="-232">(containerCount[rtX].large == 0
+|| hasIdleLargeSizeUav())
 &amp;&amp; containerCount[rtX].small &gt; 0
-&amp;&amp; hasIdleSmallSizeUav()</label><label kind="assignment" x="-116" y="-174">dispatchSmallSizeUav()</label><nail x="-120" y="-32"/><nail x="-120" y="-248"/></transition><transition><source ref="id7"/><target ref="id8"/><label kind="guard" x="-504" y="-152">hasIdleLargeSizeUav()</label><label kind="assignment" x="-512" y="-120">dispatchLargeSizeUav()</label><nail x="-464" y="-80"/><nail x="-464" y="-184"/></transition><transition><source ref="id8"/><target ref="id7"/><label kind="guard" x="-368" y="-88">containerCount[rtX].large &gt; 0</label><nail x="-272" y="-112"/></transition><transition><source ref="id9"/><target ref="id8"/><label kind="guard" x="-544" y="-232">uavsRegistered == maxUavs</label><label kind="synchronisation" x="-512" y="-216">uavsSynchronized!</label></transition></template><system>uavA = UAVTpl(sizeSmall, startPadI);
+&amp;&amp; hasIdleSmallSizeUav()</label><label kind="assignment" x="-116" y="-174">dispatchSmallSizeUav()</label><nail x="-120" y="-32"/><nail x="-120" y="-248"/></transition><transition><source ref="id7"/><target ref="id8"/><label kind="guard" x="-504" y="-152">containerCount[rtX].large &gt; 0
+&amp;&amp; hasIdleLargeSizeUav()</label><label kind="assignment" x="-512" y="-120">dispatchLargeSizeUav()</label><nail x="-464" y="-80"/><nail x="-464" y="-184"/></transition><transition><source ref="id8"/><target ref="id7"/><label kind="guard" x="-424" y="-88">containerCount[rtX].large &gt; 0
+|| containerCount[rtX].small &gt; 0</label><nail x="-272" y="-112"/></transition><transition><source ref="id9"/><target ref="id8"/><label kind="guard" x="-544" y="-232">uavsRegistered == maxUavs</label><label kind="synchronisation" x="-512" y="-216">uavsSynchronized!</label></transition></template><system>uavA = UAVTpl(sizeSmall, startPadI);
 uavB = UAVTpl(sizeLarge, startPadI);
 uavC = UAVTpl(uavSizeBoth, startPadI);
 
