@@ -192,11 +192,11 @@ bool uavCanMoveNext(UAV uav) {
 }
 
 int uavPopPathIndex(int uavIndex) {
-	UAV uav = uavs[uavIndex];
-	int first = uav.pathIndexes[0];
+	int first = uavs[uavIndex].pathIndexes[0];
 	int i = 1;
-	while (i &lt; uav.pathCount) {
-		uavs[uavIndex].pathIndexes[i - 1] = uav.pathIndexes[i];
+	while (i &lt; uavs[uavIndex].pathCount) {
+		uavs[uavIndex].pathIndexes[i - 1] = uavs[uavIndex].pathIndexes[i];
+		i += 1;
 	}
 	uavs[uavIndex].pathCount -= 1;
 	return first;
@@ -208,16 +208,18 @@ void initialize() {
 }
 
 void move() {
+        UAV uav = uavs[uavIndex];
+        int nextPadIndex;
+        Size laneSize = uavLaneSize(uav);
+        nextPadIndex = uavPopPathIndex(uavIndex);
     	uavs[uavIndex].cannotMove = false;
-        // UAV uav = uavs[uavIndex];
-        // int nextPadIndex;
-        // Size laneSize = uavLaneSize(uav);
-        // nextPadIndex = uavPopPathIndex(uavIndex);
-        // if (map[nextPadIndex].type != rtX) {
-        //         map[nextPadIndex].lane -= laneSize;
-        // }
-        // map[uav.padIndex].lane += laneSize;
-        // uavs[uavIndex].padIndex = nextPadIndex;
+        if (map[nextPadIndex].type != rtX) {
+                map[nextPadIndex].lane -= laneSize;
+        }
+        if (map[uav.padIndex].type != rtX) {
+                map[uav.padIndex].lane += laneSize;
+        }
+        uavs[uavIndex].padIndex = nextPadIndex;
 }
 
 void finishLoad() {
