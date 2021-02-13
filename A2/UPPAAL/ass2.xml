@@ -139,13 +139,21 @@ typedef struct {
 	int nextPadIndex;
 } UAV;
 
-const UAV nullUav = {1, 0, 0, 0, 0};
+const UAV nullUav = {1, 0, 0, 0, {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1}, 0, false};
 UAV uavs[maxUavs] = {nullUav, nullUav, nullUav};
 int uavsRegistered = 0;
 broadcast chan uavsSynchronized;
 
 int registerUavAtX(UavType type) {
-	UAV uav = {type, 0, uavWaiting, startPadI, -1};
+	UAV uav = {
+		type,
+		0,
+		uavWaiting,
+		startPadI,
+		{-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+		0,
+		false
+	};
 	uavs[uavsRegistered] = uav;
 	uavsRegistered += 1;
 	return uavsRegistered - 1;
@@ -173,16 +181,16 @@ bool uavIsAtGarage(UAV uav) {
 	return pad.type == rtX;
 }
 
-bool uavIsAtDestination(UAV uav) {
-	return uavIsAtGarage(uav) &amp;&amp; uavIsEmpty(uav) || uavIsAtUnloadingPoint(uav) &amp;&amp; !uavIsEmpty(uav);
-}
+// bool uavIsAtDestination(UAV uav) {
+// 	return uavIsAtGarage(uav) &amp;&amp; uavIsEmpty(uav) || uavIsAtUnloadingPoint(uav) &amp;&amp; !uavIsEmpty(uav);
+// }
 
 bool uavHasPath(UAV uav) {
 	return uav.pathCount &gt; 0;
 }
 
 bool uavCanMoveNext(UAV uav) {
-	return uavCanPlace(uav, rpI(uav.pathIndexes[0]))
+	return uavCanPlace(uav, rpI(uav.pathIndexes[0]));
 }
 
 int uavPopPathIndex(int uavIndex) {
@@ -201,19 +209,21 @@ void initialize() {
 	uavIndex = registerUavAtX(type);
 }
 
-bool canMove() {
-	return uavs[uavIndex].nextPadIndex &gt;= 0;
-}
-
 void move() {
         UAV uav = uavs[uavIndex];
+        int nextPadIndex = uavPopPathIndex(uavIndex);
         Size laneSize = uavLaneSize(uav);
-        if (map[uav.nextPadIndex].type != rtX) {
-                map[uav.nextPadIndex].lane -= laneSize;
+        if (map[nextPadIndex].type != rtX) {
+                map[nextPadIndex].lane -= laneSize;
         }
         map[uav.padIndex].lane += laneSize;
         uavs[uavIndex].padIndex = uav.nextPadIndex;
         uavs[uavIndex].nextPadIndex = -1;
+}
+
+void finishLoad() {
+    uavs[uavIndex].currentState = uavMoving;
+    uavs[uavIndex].cannotMove = true;
 }
 
 void unload() {
@@ -227,14 +237,19 @@ void unload() {
         }
         uavs[uavIndex].packageSize = sizeEmpty;
         uavs[uavIndex].currentState = uavMoving;
+        uavs[uavIndex].cannotMove = true;
         //}
 }
-</declaration><location id="id0" x="-128" y="-216"><name x="-138" y="-246">Unloading</name></location><location id="id1" x="-144" y="216"><name x="-128" y="208">Loaded</name></location><location id="id2" x="-136" y="40"><name x="-120" y="24">Synchronized</name></location><location id="id3" x="-312" y="32"><name x="-322" y="2">Started</name></location><location id="id4" x="-520" y="-48"><name x="-504" y="-56">Spawned</name></location><init ref="id4"/><transition><source ref="id0"/><target ref="id2"/><label kind="assignment" x="-352" y="-216">unload()</label><nail x="-360" y="-192"/></transition><transition><source ref="id2"/><target ref="id0"/><label kind="guard" x="-248" y="-184">uavs[uavIndex].currentState == uavMoving
+</declaration><location id="id0" x="-128" y="-216"><name x="-138" y="-246">Unloading</name></location><location id="id1" x="-144" y="216"><name x="-128" y="208">Loaded</name></location><location id="id2" x="-136" y="40"><name x="-96" y="32">Synchronized</name></location><location id="id3" x="-312" y="32"><name x="-322" y="2">Started</name></location><location id="id4" x="-520" y="-48"><name x="-504" y="-56">Spawned</name></location><init ref="id4"/><transition><source ref="id2"/><target ref="id2"/><label kind="guard" x="256" y="48">uavs[uavIndex].currentState == uavMoving
+&amp;&amp; uavHasPath(uavs[uavIndex])
+&amp;&amp; !uavCanMoveNext(uavs[uavIndex])</label><label kind="assignment" x="248" y="88">uavs[uavIndex].cannotMove = true;
+uavs[uavIndex].cannotMove = false;</label><nail x="256" y="-24"/><nail x="232" y="192"/></transition><transition><source ref="id0"/><target ref="id2"/><label kind="assignment" x="-352" y="-216">unload()</label><nail x="-360" y="-192"/></transition><transition><source ref="id2"/><target ref="id0"/><label kind="guard" x="-248" y="-184">uavs[uavIndex].currentState == uavMoving
 &amp;&amp; !uavIsEmpty(uavs[uavIndex])
 &amp;&amp; uavIsAtUnloadingPoint(uavs[uavIndex])</label><label kind="assignment" x="-248" y="-144">uavs[uavIndex].currentState = uavUnloading</label></transition><transition><source ref="id2"/><target ref="id2"/><label kind="guard" x="192" y="-152">uavs[uavIndex].currentState == uavMoving
 &amp;&amp; uavIsEmpty(uavs[uavIndex])
-&amp;&amp; uavIsAtGarage(uavs[uavIndex])</label><label kind="assignment" x="200" y="-112">uavs[uavIndex].currentState = uavWaiting</label><nail x="-128" y="32"/><nail x="160" y="-152"/><nail x="240" y="-32"/></transition><transition><source ref="id2"/><target ref="id2"/><label kind="guard" x="264" y="128">uavs[uavIndex].currentState == uavMoving
-&amp;&amp; canMove()</label><label kind="assignment" x="264" y="160">move()</label><nail x="256" y="280"/><nail x="256" y="80"/></transition><transition><source ref="id1"/><target ref="id2"/><label kind="assignment" x="-560" y="88">uavs[uavIndex].currentState = uavMoving</label><nail x="-344" y="144"/></transition><transition><source ref="id2"/><target ref="id1"/><label kind="guard" x="-248" y="160">uavs[uavIndex].currentState == uavLoading</label></transition><transition><source ref="id3"/><target ref="id2"/><label kind="synchronisation" x="-304" y="40">uavsSynchronized?</label></transition><transition><source ref="id4"/><target ref="id3"/><label kind="assignment" x="-476" y="-8">initialize()</label></transition></template><template><name>Controller</name><declaration>bool allIdle() {
+&amp;&amp; uavIsAtGarage(uavs[uavIndex])</label><label kind="assignment" x="200" y="-112">uavs[uavIndex].currentState = uavWaiting</label><nail x="-128" y="32"/><nail x="160" y="-152"/><nail x="240" y="-32"/></transition><transition><source ref="id2"/><target ref="id2"/><label kind="guard" x="144" y="232">uavs[uavIndex].currentState == uavMoving
+&amp;&amp; uavHasPath(uavs[uavIndex])
+&amp;&amp; uavCanMoveNext(uavs[uavIndex])</label><label kind="assignment" x="80" y="248">move()</label><nail x="16" y="256"/><nail x="256" y="216"/></transition><transition><source ref="id1"/><target ref="id2"/><label kind="assignment" x="-344" y="88">finishLoad()</label><nail x="-344" y="144"/></transition><transition><source ref="id2"/><target ref="id1"/><label kind="guard" x="-248" y="160">uavs[uavIndex].currentState == uavLoading</label></transition><transition><source ref="id3"/><target ref="id2"/><label kind="synchronisation" x="-304" y="40">uavsSynchronized?</label></transition><transition><source ref="id4"/><target ref="id3"/><label kind="assignment" x="-476" y="-8">initialize()</label></transition></template><template><name>Controller</name><declaration>bool allIdle() {
         return forall (i : int[0,maxUavs - 1]) uavs[i].currentState == uavWaiting;
 }
 
@@ -381,12 +396,12 @@ void calculatePaths() {
                                         || (pad.type == rtY || pad.type == rtZ) &amp;&amp; !uavIsEmpty(uav)
                                 ) {
                                         BfsNode node = queue.path[padIndex];
-                                        int i = node.padCount - 1;
-                                        uavs[u].pathCount = node.padCount;
+                                        int i = node.pathCount - 1;
+                                        uavs[u].pathCount = node.pathCount;
                                         while (node.pathCount &gt; 0) {
-                                                node = queue.path[padIndex];
                                                 uavs[u].pathIndexes[i] = padIndex;
                                                 padIndex = node.prevIndex;
+                                                node = queue.path[padIndex];
                                                 i -= 1;
                                         }
                                         queue.size = 0; // break
@@ -415,7 +430,7 @@ void calculatePaths() {
 &amp;&amp; !hasIdleSmallSizeUav()</label><nail x="-296" y="72"/></transition><transition><source ref="id8"/><target ref="id6"/><label kind="guard" x="-520" y="-312">containerCount[rtX].large == 0
 &amp;&amp; containerCount[rtX].small == 0
 &amp;&amp; allIdle()</label></transition><transition><source ref="id7"/><target ref="id8"/><label kind="guard" x="-112" y="-232">(containerCount[rtX].large == 0
-|| hasIdleLargeSizeUav())
+|| !hasIdleLargeSizeUav())
 &amp;&amp; containerCount[rtX].small &gt; 0
 &amp;&amp; hasIdleSmallSizeUav()</label><label kind="assignment" x="-116" y="-174">dispatchSmallSizeUav()</label><nail x="-120" y="-32"/><nail x="-120" y="-248"/></transition><transition><source ref="id7"/><target ref="id8"/><label kind="guard" x="-504" y="-152">containerCount[rtX].large &gt; 0
 &amp;&amp; hasIdleLargeSizeUav()</label><label kind="assignment" x="-512" y="-120">dispatchLargeSizeUav()</label><nail x="-464" y="-80"/><nail x="-464" y="-184"/></transition><transition><source ref="id8"/><target ref="id7"/><label kind="guard" x="-424" y="-88">containerCount[rtX].large &gt; 0
