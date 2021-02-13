@@ -208,35 +208,36 @@ void initialize() {
 }
 
 void move() {
-        UAV uav = uavs[uavIndex];
-        int nextPadIndex;
-        Size laneSize = uavLaneSize(uav);
-        nextPadIndex = uavPopPathIndex(uavIndex);
-        if (map[nextPadIndex].type != rtX) {
-                map[nextPadIndex].lane -= laneSize;
-        }
-        map[uav.padIndex].lane += laneSize;
-        uavs[uavIndex].padIndex = nextPadIndex;
+    	uavs[uavIndex].cannotMove = false;
+        // UAV uav = uavs[uavIndex];
+        // int nextPadIndex;
+        // Size laneSize = uavLaneSize(uav);
+        // nextPadIndex = uavPopPathIndex(uavIndex);
+        // if (map[nextPadIndex].type != rtX) {
+        //         map[nextPadIndex].lane -= laneSize;
+        // }
+        // map[uav.padIndex].lane += laneSize;
+        // uavs[uavIndex].padIndex = nextPadIndex;
 }
 
 void finishLoad() {
-    // uavs[uavIndex].currentState = uavMoving;
-    // uavs[uavIndex].cannotMove = true;
+    uavs[uavIndex].currentState = uavMoving;
+    uavs[uavIndex].cannotMove = true;
 }
 
 void unload() {
-        // RoadPad pad = rpI(uavs[uavIndex].padIndex);
-        // //if (isContainerStorage(pad.type)) {
-        // UAV uav = uavs[uavIndex];
-        // if (uav.packageSize == sizeLarge) {
-        //         containerCount[pad.type].large += 1;
-        // } else {
-        //         containerCount[pad.type].small += 1;
-        // }
-        // uavs[uavIndex].packageSize = sizeEmpty;
-        // uavs[uavIndex].currentState = uavMoving;
-        // uavs[uavIndex].cannotMove = true;
-        // //}
+        RoadPad pad = rpI(uavs[uavIndex].padIndex);
+        //if (isContainerStorage(pad.type)) {
+        UAV uav = uavs[uavIndex];
+        if (uav.packageSize == sizeLarge) {
+                containerCount[pad.type].large += 1;
+        } else {
+                containerCount[pad.type].small += 1;
+        }
+        uavs[uavIndex].packageSize = sizeEmpty;
+        uavs[uavIndex].currentState = uavMoving;
+        uavs[uavIndex].cannotMove = true;
+        //}
 }
 </declaration><location id="id0" x="-128" y="-216"><name x="-138" y="-246">Unloading</name></location><location id="id1" x="-144" y="216"><name x="-128" y="208">Loaded</name></location><location id="id2" x="-136" y="40"><name x="-96" y="32">Synchronized</name></location><location id="id3" x="-312" y="32"><name x="-322" y="2">Started</name></location><location id="id4" x="-520" y="-48"><name x="-504" y="-56">Spawned</name></location><init ref="id4"/><transition><source ref="id2"/><target ref="id2"/><label kind="guard" x="256" y="48">uavs[uavIndex].currentState == uavMoving
 &amp;&amp; uavHasPath(uavs[uavIndex])
@@ -330,7 +331,7 @@ BfsQueue queue;
 
 void bfsTryPush(int padIndex, BfsNode node) {
         // if (!queue.visited[padIndex] &amp;&amp; queue.path[padIndex].pathCount &lt; node.pathCount) {
-        if (queue.path[padIndex].pathCount &lt; node.pathCount) {
+        if (node.pathCount &lt; queue.path[padIndex].pathCount) {
                 int i = 0;
                 bool inserted = false;
                 while (i &lt; queue.size) {
@@ -341,12 +342,12 @@ void bfsTryPush(int padIndex, BfsNode node) {
                                         inserted = true;
                                 }
                         } else {
-                                meta BfsNode temp;
-                                temp = queue.path[i]; queue.path[i] = node; node = temp;
+                                meta int temp;
+                                temp = queue.queue[i]; queue.queue[i] = padIndex; padIndex = temp;
                         }
                         i += 1;
                 }
-                queue.path[i] = node;
+                queue.queue[i] = padIndex;
                 // queue.path[size] = node;
                 queue.size += 1;
                 queue.visited[padIndex] = true;
@@ -359,15 +360,14 @@ bool bfsIsEmpty() {
 }
 
 int bfsPop() {
-        // BfsNode first = queue.queue[0];
-        // int i = 1;
-        // while (i &lt; queue.size) {
-        //         queue.queue[i - 1] = queue.queue[i];
-        //         i += 1;
-        // }
-        // queue.size -= 1;
-        // return first;
-        return 0;
+        int first = queue.queue[0];
+        int i = 1;
+        while (i &lt; queue.size) {
+                queue.queue[i - 1] = queue.queue[i];
+                i += 1;
+        }
+        queue.size -= 1;
+        return first;
 }
 
 void calculatePaths() {
@@ -387,7 +387,9 @@ void calculatePaths() {
                         queue = _q;
                         bfsTryPush(uav.padIndex, node);
                         while (!bfsIsEmpty()) {
-                                int padIndex = bfsPop();
+                                int padIndex;
+                                padIndex = bfsPop();
+                                // uavs[u].pathIndexes[0] = padIndex;// == -1 ? 18 : 24
                                 pad = rpI(padIndex);
                                 if (
                                         pad.type == rtX &amp;&amp; uavIsEmpty(uav)
@@ -395,13 +397,14 @@ void calculatePaths() {
                                 ) {
                                         BfsNode node = queue.path[padIndex];
                                         int i = node.pathCount - 1;
-                                        uavs[u].pathCount = node.pathCount;
-                                        while (node.pathCount &gt; 0) {
+                                        // uavs[u].pathCount = node.pathCount;
+                                        while (i &gt;= 0) {//node.pathCount &gt; 0 &amp;&amp; 
                                                 uavs[u].pathIndexes[i] = padIndex;
                                                 padIndex = node.prevIndex;
                                                 node = queue.path[padIndex];
                                                 i -= 1;
                                         }
+                                        // uavs[u].pathIndexes[0] = 18;
                                         queue.size = 0; // break
                                 } else {
                                         BfsNode node = {padIndex, queue.path[padIndex].pathCount + 1};
@@ -423,16 +426,16 @@ void calculatePaths() {
                 u += 1;
 	}
 }
-</declaration><location id="id5" x="-80" y="72"><name x="-112" y="88">UpdatingPaths</name></location><location id="id6" x="-584" y="-288"><name x="-594" y="-318">TurnedOff</name></location><location id="id7" x="-296" y="-32"><name x="-448" y="-24">HasLargeContainers</name></location><location id="id8" x="-312" y="-216"><name x="-352" y="-256">Synchronized</name></location><location id="id9" x="-584" y="-216"><name x="-616" y="-248">Initializing</name></location><init ref="id9"/><transition><source ref="id8"/><target ref="id5"/><label kind="guard" x="-200" y="-16">containerCount[rtX].large == 0
-&amp;&amp; containerCount[rtX].small == 0</label></transition><transition><source ref="id5"/><target ref="id8"/><label kind="assignment" x="80" y="-48">calculatePaths()</label><nail x="80" y="72"/><nail x="80" y="-80"/></transition><transition><source ref="id7"/><target ref="id5"/><label kind="guard" x="-368" y="72">!hasIdleLargeSizeUav()
-&amp;&amp; !hasIdleSmallSizeUav()</label><nail x="-296" y="72"/></transition><transition><source ref="id8"/><target ref="id6"/><label kind="guard" x="-520" y="-312">containerCount[rtX].large == 0
+</declaration><location id="id5" x="-832" y="-320"><name x="-842" y="-350">TurnedOff</name></location><location id="id6" x="-296" y="-32"><name x="-448" y="-24">HasLargeContainers</name></location><location id="id7" x="-304" y="-216"><name x="-344" y="-256">Synchronized</name></location><location id="id8" x="-584" y="-216"><name x="-616" y="-248">Initializing</name></location><init ref="id8"/><transition><source ref="id6"/><target ref="id7"/><label kind="guard" x="-40" y="-80">!hasIdleLargeSizeUav()
+&amp;&amp; !hasIdleSmallSizeUav()</label><label kind="assignment" x="-32" y="-48">calculatePaths()</label><nail x="-32" y="40"/><nail x="48" y="-104"/></transition><transition><source ref="id7"/><target ref="id7"/><label kind="guard" x="-224" y="-400">containerCount[rtX].large == 0
+&amp;&amp; containerCount[rtX].small == 0</label><label kind="assignment" x="-208" y="-360">calculatePaths()</label><nail x="-304" y="-224"/><nail x="-408" y="-408"/><nail x="-160" y="-328"/></transition><transition><source ref="id7"/><target ref="id5"/><label kind="guard" x="-752" y="-344">containerCount[rtX].large == 0
 &amp;&amp; containerCount[rtX].small == 0
-&amp;&amp; allIdle()</label></transition><transition><source ref="id7"/><target ref="id8"/><label kind="guard" x="-112" y="-232">(containerCount[rtX].large == 0
+&amp;&amp; allIdle()</label></transition><transition><source ref="id6"/><target ref="id7"/><label kind="guard" x="-112" y="-232">(containerCount[rtX].large == 0
 || !hasIdleLargeSizeUav())
 &amp;&amp; containerCount[rtX].small &gt; 0
-&amp;&amp; hasIdleSmallSizeUav()</label><label kind="assignment" x="-116" y="-174">dispatchSmallSizeUav()</label><nail x="-120" y="-32"/><nail x="-120" y="-248"/></transition><transition><source ref="id7"/><target ref="id8"/><label kind="guard" x="-504" y="-152">containerCount[rtX].large &gt; 0
-&amp;&amp; hasIdleLargeSizeUav()</label><label kind="assignment" x="-512" y="-120">dispatchLargeSizeUav()</label><nail x="-464" y="-80"/><nail x="-464" y="-184"/></transition><transition><source ref="id8"/><target ref="id7"/><label kind="guard" x="-424" y="-88">containerCount[rtX].large &gt; 0
-|| containerCount[rtX].small &gt; 0</label><nail x="-272" y="-112"/></transition><transition><source ref="id9"/><target ref="id8"/><label kind="guard" x="-544" y="-232">uavsRegistered == maxUavs</label><label kind="synchronisation" x="-512" y="-216">uavsSynchronized!</label></transition></template><system>uavA = UAVTpl(sizeSmall);
+&amp;&amp; hasIdleSmallSizeUav()</label><label kind="assignment" x="-116" y="-174">dispatchSmallSizeUav()</label><nail x="-120" y="-32"/><nail x="-120" y="-248"/></transition><transition><source ref="id6"/><target ref="id7"/><label kind="guard" x="-504" y="-152">containerCount[rtX].large &gt; 0
+&amp;&amp; hasIdleLargeSizeUav()</label><label kind="assignment" x="-512" y="-120">dispatchLargeSizeUav()</label><nail x="-464" y="-80"/><nail x="-464" y="-184"/></transition><transition><source ref="id7"/><target ref="id6"/><label kind="guard" x="-424" y="-88">containerCount[rtX].large &gt; 0
+|| containerCount[rtX].small &gt; 0</label><nail x="-272" y="-112"/></transition><transition><source ref="id8"/><target ref="id7"/><label kind="guard" x="-568" y="-232">uavsRegistered == maxUavs</label><label kind="synchronisation" x="-536" y="-216">uavsSynchronized!</label></transition></template><system>uavA = UAVTpl(sizeSmall);
 uavB = UAVTpl(sizeLarge);
 uavC = UAVTpl(uavSizeBoth);
 
