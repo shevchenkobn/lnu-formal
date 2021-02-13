@@ -135,8 +135,6 @@ typedef struct {
 	int pathIndexes[padCount];
 	int pathCount;
 	bool cannotMove;
-
-	int nextPadIndex;
 } UAV;
 
 const UAV nullUav = {1, 0, 0, 0, {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1}, 0, false};
@@ -203,7 +201,7 @@ int uavPopPathIndex(int uavIndex) {
 	uavs[uavIndex].pathCount -= 1;
 	return first;
 }
-</declaration><template><name>UAVTpl</name><parameter>const UavType type, const int startPadIndex</parameter><declaration>int uavIndex;
+</declaration><template><name>UAVTpl</name><parameter>const UavType type</parameter><declaration>int uavIndex;
 
 void initialize() {
 	uavIndex = registerUavAtX(type);
@@ -217,8 +215,7 @@ void move() {
                 map[nextPadIndex].lane -= laneSize;
         }
         map[uav.padIndex].lane += laneSize;
-        uavs[uavIndex].padIndex = uav.nextPadIndex;
-        uavs[uavIndex].nextPadIndex = -1;
+        uavs[uavIndex].padIndex = nextPadIndex;
 }
 
 void finishLoad() {
@@ -433,8 +430,8 @@ void calculatePaths() {
 &amp;&amp; containerCount[rtX].small &gt; 0
 &amp;&amp; hasIdleSmallSizeUav()</label><label kind="assignment" x="-116" y="-174">dispatchSmallSizeUav()</label><nail x="-120" y="-32"/><nail x="-120" y="-248"/></transition><transition><source ref="id7"/><target ref="id8"/><label kind="guard" x="-504" y="-152">containerCount[rtX].large &gt; 0
 &amp;&amp; hasIdleLargeSizeUav()</label><label kind="assignment" x="-512" y="-120">dispatchLargeSizeUav()</label><nail x="-464" y="-80"/><nail x="-464" y="-184"/></transition><transition><source ref="id8"/><target ref="id7"/><label kind="guard" x="-424" y="-88">containerCount[rtX].large &gt; 0
-|| containerCount[rtX].small &gt; 0</label><nail x="-272" y="-112"/></transition><transition><source ref="id9"/><target ref="id8"/><label kind="guard" x="-544" y="-232">uavsRegistered == maxUavs</label><label kind="synchronisation" x="-512" y="-216">uavsSynchronized!</label></transition></template><system>uavA = UAVTpl(sizeSmall, startPadI);
-uavB = UAVTpl(sizeLarge, startPadI);
-uavC = UAVTpl(uavSizeBoth, startPadI);
+|| containerCount[rtX].small &gt; 0</label><nail x="-272" y="-112"/></transition><transition><source ref="id9"/><target ref="id8"/><label kind="guard" x="-544" y="-232">uavsRegistered == maxUavs</label><label kind="synchronisation" x="-512" y="-216">uavsSynchronized!</label></transition></template><system>uavA = UAVTpl(sizeSmall);
+uavB = UAVTpl(sizeLarge);
+uavC = UAVTpl(uavSizeBoth);
 
 system uavA, uavB, uavC, Controller;</system></nta>
