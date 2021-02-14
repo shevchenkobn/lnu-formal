@@ -11,11 +11,6 @@ There is no collision.
 A[] forall (i : int[0,padCount - 1]) map[i].lane >= 0
 
 /*
-Test
-*/
-exists (i : int[0,maxUavs - 1]) uavs[i].type == uavs[i].type
-
-/*
 A container will be finally transported and delivered.
 */
 E<> (exists (i : int[0,maxUavs - 1]) uavIsEmpty(uavs[i]) imply !uavIsEmpty(uavs[i]))
@@ -23,7 +18,7 @@ E<> (exists (i : int[0,maxUavs - 1]) uavIsEmpty(uavs[i]) imply !uavIsEmpty(uavs[
 /*
 While a UAV transports a container to the destination Y, it may pass the point Z.
 */
-E<> (!uavIsEmpty(uavs[uavA.uavIndex]) && uavs[uavA.uavIndex].currentState == uavMoving && rpI(uavs[uavA.uavIndex].padIndex).type == rtZ) imply A<> rpI(uavs[uavA.uavIndex].padIndex).type == rtY && uavs[uavA.uavIndex].currentState == uavUnloading
+E<> exists (i : int[0,maxUavs - 1]) rpI(uavs[uavA.uavIndex].padIndex).type == rtY imply !uavIsEmpty(uavs[uavA.uavIndex]) && uavs[uavA.uavIndex].currentState == uavMoving && rpI(uavs[uavA.uavIndex].padIndex).type == rtZ
 
 /*
 A UAV always delivers the container and returns back to the starting point.
