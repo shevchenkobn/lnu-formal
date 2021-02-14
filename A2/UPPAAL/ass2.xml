@@ -27,7 +27,7 @@ const int maxUavs = 3;
 // Map type to ContainerCount
 ContainerCount containerCount[roadPadTypes] = {
 	{-1, -1}, // dummy for index 0
-	{10, 10}, // rtX
+	{4, 4}, // rtX
 	{0, 0}, // rtY
 	{0, 0} // rtZ
 };
@@ -421,7 +421,7 @@ void calculatePaths() {
                 u += 1;
 	}
 }
-</declaration><location id="id5" x="-832" y="-320"><name x="-842" y="-350">TurnedOff</name></location><location id="id6" x="-296" y="-32"><name x="-448" y="-24">HasLargeContainers</name></location><location id="id7" x="-304" y="-216"><name x="-344" y="-256">Synchronized</name></location><location id="id8" x="-584" y="-216"><name x="-616" y="-248">Initializing</name></location><init ref="id8"/><transition><source ref="id6"/><target ref="id7"/><label kind="guard" x="-32" y="-96">(containerCount[rtX].large == 0
+</declaration><location id="id5" x="-816" y="-312"><name x="-826" y="-342">Sleeping</name></location><location id="id6" x="-296" y="-32"><name x="-448" y="-24">HasLargeContainers</name></location><location id="id7" x="-304" y="-216"><name x="-344" y="-256">Synchronized</name></location><location id="id8" x="-584" y="-216"><name x="-616" y="-248">Initializing</name></location><init ref="id8"/><transition><source ref="id5"/><target ref="id5"/><nail x="-760" y="-208"/><nail x="-864" y="-208"/></transition><transition><source ref="id6"/><target ref="id7"/><label kind="guard" x="-32" y="-96">(containerCount[rtX].large == 0
 || !hasIdleLargeSizeUav())
 &amp;&amp; (containerCount[rtX].small == 0
 || !hasIdleSmallSizeUav())
@@ -438,4 +438,4 @@ void calculatePaths() {
 uavB = UAVTpl(sizeLarge);
 uavC = UAVTpl(uavSizeBoth);
 
-system uavA, uavB, uavC, Controller;</system></nta>
+system Controller, uavA, uavB, uavC;</system></nta>
