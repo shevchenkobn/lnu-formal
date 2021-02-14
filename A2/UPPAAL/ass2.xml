@@ -20,9 +20,6 @@ bool isContainerStorage(RoadPadType roadPadType) {
 }
 const int maxUavs = 3;
 
-int debug_stickUav[3];
-int debug_stickController[3];
-
 /**
  * Parameters
  */
@@ -30,7 +27,7 @@ int debug_stickController[3];
 // Map type to ContainerCount
 ContainerCount containerCount[roadPadTypes] = {
 	{-1, -1}, // dummy for index 0
-	{4, 4}, // rtX
+	{10, 10}, // rtX
 	{0, 0}, // rtY
 	{0, 0} // rtZ
 };
@@ -59,7 +56,7 @@ typedef struct {
 	int leftI;
 	int rightI;
 	RoadPadType type;
-	int lane;
+	OptionalSize lane;
 } RoadPad;
 
 const int padCount = 25;
@@ -182,10 +179,6 @@ bool uavIsAtGarage(UAV uav) {
 	return pad.type == rtX;
 }
 
-// bool uavIsAtDestination(UAV uav) {
-// 	return uavIsAtGarage(uav) &amp;&amp; uavIsEmpty(uav) || uavIsAtUnloadingPoint(uav) &amp;&amp; !uavIsEmpty(uav);
-// }
-
 bool uavHasPath(UAV uav) {
 	return uav.pathCount &gt; 0;
 }
@@ -232,7 +225,6 @@ void finishLoad() {
 
 void unload() {
         RoadPad pad = rpI(uavs[uavIndex].padIndex);
-        //if (isContainerStorage(pad.type)) {
         UAV uav = uavs[uavIndex];
         if (uav.packageSize == sizeLarge) {
                 containerCount[pad.type].large += 1;
@@ -244,10 +236,6 @@ void unload() {
         map[uav.padIndex].lane -= uavLaneSize(uavs[uavIndex]);
         uavs[uavIndex].currentState = uavMoving;
         uavs[uavIndex].cannotMove = true;
-        {
-                debug_stickUav[uav.type - 1] = uavs[uavIndex].cannotMove &amp;&amp; rpI(uavs[uavIndex].padIndex).type == rtZ &amp;&amp; uavIsEmpty(uavs[uavIndex]) ? 1 : 0;
-        }
-        //}
 }
 </declaration><location id="id0" x="-128" y="-216"><name x="-138" y="-246">Unloading</name></location><location id="id1" x="-144" y="216"><name x="-128" y="208">Loaded</name></location><location id="id2" x="-136" y="40"><name x="-96" y="32">Synchronized</name></location><location id="id3" x="-312" y="32"><name x="-322" y="2">Started</name></location><location id="id4" x="-520" y="-48"><name x="-504" y="-56">Spawned</name></location><init ref="id4"/><transition><source ref="id2"/><target ref="id2"/><label kind="guard" x="256" y="16">uavs[uavIndex].currentState == uavMoving
 &amp;&amp; uavHasPath(uavs[uavIndex])
@@ -341,10 +329,8 @@ typedef struct {
 
 } BfsQueue;
 BfsQueue queue;
-BfsQueue debug_pathController[3];
 
 void bfsTryPush(int padIndex, BfsNode node) {
-        // if (!queue.visited[padIndex] &amp;&amp; queue.path[padIndex].pathCount &lt; node.pathCount) {
         if (node.pathCount &lt; queue.path[padIndex].pathCount) {
                 int i = 0;
                 int currentIndex = padIndex;
@@ -388,8 +374,6 @@ void calculatePaths() {
 	while (u &lt; maxUavs) {
 		UAV uav = uavs[u];
                 RoadPad pad = rpI(uav.padIndex);
-                debug_stickController[uavs[u].type - 1] = uavs[u].cannotMove &amp;&amp; rpI(uavs[u].padIndex).type == rtZ &amp;&amp; uavIsEmpty(uavs[u]) ? 1 : 0;
-                // if (uav.currentState == uavMoving &amp;&amp; !uavIsAtDestination(uav)) {
                 if (uav.cannotMove) {
                         BfsQueue _q = {
                                 {nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode, nullBfsNode},
@@ -397,21 +381,12 @@ void calculatePaths() {
                                 0
                         };
                         BfsNode node = {-1, 0};
-                        int j = 0;
-                        int _ = debug_stickController[uavs[u].type - 1];
-                        debug_stickController[uavs[u].type - 1] = (uavs[u].cannotMove &amp;&amp; rpI(uavs[u].padIndex).type == rtZ &amp;&amp; uavIsEmpty(uavs[u])) ? 2 : _;
                         queue = _q;
                         bfsTryPush(uav.padIndex, node);
-                        while (!bfsIsEmpty() &amp;&amp; (debug_stickController[uavs[u].type - 1] != 2 &amp;&amp; debug_stickUav[uavs[u].type - 1] == 0 || j &lt; 2000)) {
+                        while (!bfsIsEmpty()) {
                                 int padIndex;
-                                // int _ = debug_stickController[uavs[u].type - 1];
                                 padIndex = bfsPop();
-                                // uavs[u].pathIndexes[0] = padIndex;// == -1 ? 18 : 24
                                 pad = rpI(padIndex);
-                                // debug_stickController[uavs[u].type - 1] = (
-                                //         uavs[u].cannotMove &amp;&amp; rpI(uavs[u].padIndex).type == rtZ &amp;&amp; uavIsEmpty(uavs[u])
-                                //         &amp;&amp; rpI(padIndex).type == rtX
-                                // ) ? 3 : _;
                                 if (
                                         pad.type == rtX &amp;&amp; uavIsEmpty(uav)
                                         || (pad.type == rtY || pad.type == rtZ) &amp;&amp; !uavIsEmpty(uav)
@@ -441,14 +416,6 @@ void calculatePaths() {
                                                 bfsTryPush(pad.leftI, node);
                                         }
                                 }
-                                j += 1;
-                        }
-                        _ = debug_stickController[uavs[u].type - 1];
-                        debug_stickController[uavs[u].type - 1] = (
-                                uavs[u].cannotMove &amp;&amp; rpI(uavs[u].padIndex).type == rtZ &amp;&amp; uavIsEmpty(uavs[u])
-                        ) ? 3 : _;
-                        {
-                                debug_pathController[uavs[u].type - 1] = queue;
                         }
                 }
                 u += 1;
