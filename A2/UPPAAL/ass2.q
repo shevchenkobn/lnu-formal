@@ -13,7 +13,7 @@ A[] forall (i : int[0,padCount - 1]) map[i].lane >= 0
 /*
 Test
 */
-exists (i : int[0,maxUavs - 1]) (A<> (uavIsEmpty(uavs[i]) imply !uavIsEmpty(uavs[i]))))
+exists (i : int[0,maxUavs - 1]) uavs[i].type == uavs[i].type
 
 /*
 A container will be finally transported and delivered.
@@ -28,4 +28,4 @@ E<> (!uavIsEmpty(uavs[uavA.uavIndex]) && uavs[uavA.uavIndex].currentState == uav
 /*
 A UAV always delivers the container and returns back to the starting point.
 */
-!uavIsEmpty(uavs[uavA.uavIndex]) --> uavIsEmpty(uavs[uavA.uavIndex])
+A<> forall(i : int[0,maxUavs - 1]) uavIsEmpty(uavs[uavA.uavIndex]) && rpI(uavs[uavA.uavIndex].padIndex).type == rtX imply !uavIsEmpty(uavs[uavA.uavIndex]) && uavs[uavA.uavIndex].currentState == uavMoving
