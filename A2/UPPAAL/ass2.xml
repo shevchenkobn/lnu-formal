@@ -68,7 +68,7 @@ RoadPad map[padCount] = {
 // 1
 {-1, 8, -1, 2, rtRoad, sizeLarge}, {0, -1, 1, 3, rtRoad, sizeLarge}, {-1, -1, 2, 4, rtRoad, sizeLarge}, {-1, 9, 3, -1, rtRoad, sizeLarge},
 // 5
-{-1, 10, -1, 6, rtRoad, sizeLarge}, {-1, -1, 5, 7, rtRoad, sizeLarge}, {-1, -1, 6, 8, rtRoad, sizeLarge}, {4, 14, -1, -1, rtRoad, sizeLarge}, {4, 14, -1, -1, rtRoad, sizeLarge},
+{-1, 10, -1, 6, rtRoad, sizeLarge}, {-1, -1, 5, 7, rtRoad, sizeLarge}, {-1, -1, 6, 8, rtRoad, sizeLarge}, {1, 11, 7, -1, rtRoad, sizeLarge}, {4, 14, -1, -1, rtRoad, sizeLarge},
 // 10
 {5, 15, -1, -1, rtRoad, sizeLarge}, {8, 16, -1, 12, rtRoad, sizeLarge}, {-1, -1, 11, 13, rtRoad, sizeLarge}, {-1, 17, 12, 14, rtRoad, sizeLarge}, {9, -1, 13, -1, rtZ, sizeLarge},
 // 15
@@ -362,7 +362,7 @@ void bfsTryPush(int padIndex, BfsNode node) {
                         }
                         i += 1;
                 }
-                queue.queue[i] = padIndex;
+                queue.queue[i] = currentIndex;
                 queue.size += 1;
                 queue.path[padIndex] = node;
         }
@@ -402,7 +402,7 @@ void calculatePaths() {
                         debug_stickController[uavs[u].type - 1] = (uavs[u].cannotMove &amp;&amp; rpI(uavs[u].padIndex).type == rtZ &amp;&amp; uavIsEmpty(uavs[u])) ? 2 : _;
                         queue = _q;
                         bfsTryPush(uav.padIndex, node);
-                        while (!bfsIsEmpty() &amp;&amp; (debug_stickController[uavs[u].type - 1] != 2 &amp;&amp; debug_stickUav[uavs[u].type - 1] &gt; 0 || j &lt; 300)) {
+                        while (!bfsIsEmpty() &amp;&amp; (debug_stickController[uavs[u].type - 1] != 2 &amp;&amp; debug_stickUav[uavs[u].type - 1] == 0 || j &lt; 2000)) {
                                 int padIndex;
                                 // int _ = debug_stickController[uavs[u].type - 1];
                                 padIndex = bfsPop();
@@ -454,9 +454,11 @@ void calculatePaths() {
                 u += 1;
 	}
 }
-</declaration><location id="id5" x="-832" y="-320"><name x="-842" y="-350">TurnedOff</name></location><location id="id6" x="-296" y="-32"><name x="-448" y="-24">HasLargeContainers</name></location><location id="id7" x="-304" y="-216"><name x="-344" y="-256">Synchronized</name></location><location id="id8" x="-584" y="-216"><name x="-616" y="-248">Initializing</name></location><init ref="id8"/><transition><source ref="id6"/><target ref="id7"/><label kind="guard" x="-40" y="-80">!hasIdleLargeSizeUav()
-&amp;&amp; !hasIdleSmallSizeUav()
-&amp;&amp; needsPathFinding()</label><label kind="assignment" x="-40" y="-40">calculatePaths()</label><nail x="-32" y="40"/><nail x="48" y="-104"/></transition><transition><source ref="id7"/><target ref="id7"/><label kind="guard" x="-224" y="-400">containerCount[rtX].large == 0
+</declaration><location id="id5" x="-832" y="-320"><name x="-842" y="-350">TurnedOff</name></location><location id="id6" x="-296" y="-32"><name x="-448" y="-24">HasLargeContainers</name></location><location id="id7" x="-304" y="-216"><name x="-344" y="-256">Synchronized</name></location><location id="id8" x="-584" y="-216"><name x="-616" y="-248">Initializing</name></location><init ref="id8"/><transition><source ref="id6"/><target ref="id7"/><label kind="guard" x="-32" y="-96">(containerCount[rtX].large == 0
+|| !hasIdleLargeSizeUav())
+&amp;&amp; (containerCount[rtX].small == 0
+|| !hasIdleSmallSizeUav())
+&amp;&amp; needsPathFinding()</label><label kind="assignment" x="-40" y="-24">calculatePaths()</label><nail x="-32" y="56"/><nail x="48" y="-88"/></transition><transition><source ref="id7"/><target ref="id7"/><label kind="guard" x="-224" y="-400">containerCount[rtX].large == 0
 &amp;&amp; containerCount[rtX].small == 0
 &amp;&amp; needsPathFinding()</label><label kind="assignment" x="-208" y="-360">calculatePaths()</label><nail x="-304" y="-224"/><nail x="-408" y="-408"/><nail x="-160" y="-328"/></transition><transition><source ref="id7"/><target ref="id5"/><label kind="guard" x="-752" y="-344">containerCount[rtX].large == 0
 &amp;&amp; containerCount[rtX].small == 0
