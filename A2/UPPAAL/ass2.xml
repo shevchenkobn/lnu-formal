@@ -27,7 +27,7 @@ const int maxUavs = 3;
 // Map type to ContainerCount
 ContainerCount containerCount[roadPadTypes] = {
 	{-1, -1}, // dummy for index 0
-	{4, 4}, // rtX
+	{10, 10}, // rtX
 	{0, 0}, // rtY
 	{0, 0} // rtZ
 };
@@ -438,4 +438,4 @@ void calculatePaths() {
 uavB = UAVTpl(sizeLarge);
 uavC = UAVTpl(uavSizeBoth);
 
-system Controller, uavA, uavB, uavC;</system></nta>
+system uavA, uavB, uavC, Controller;</system></nta>
